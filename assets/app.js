@@ -52,8 +52,42 @@ async function init(){
   const res=await fetch("./data/train-plans.json",{cache:"no-store"});
   if(!res.ok) throw new Error("无法加载 data/train-plans.json");
   DATA=await res.json();
+  renderNotice();
   render();
   requestAnimationFrame(centerAll);
+}
+
+function renderNotice(){
+  const meta=DATA.meta;
+  const notice=meta.notice;
+  if(!notice) return;
+  const banner=document.createElement("aside");
+  banner.className="schedule-notice";
+  banner.setAttribute("aria-label",notice.title);
+
+  const head=document.createElement("div");
+  head.className="schedule-notice-head";
+  const title=document.createElement("strong");
+  title.textContent=notice.title;
+  const date=document.createElement("span");
+  date.textContent="时刻核对："+meta.version+" · 票价采样："+meta.fareUpdated;
+  head.append(title,date);
+  banner.append(head);
+
+  [notice.official,notice.calendar].forEach(function(message){
+    const p=document.createElement("p");
+    p.textContent=message;
+    banner.append(p);
+  });
+  if(notice.sourceUrl){
+    const link=document.createElement("a");
+    link.href=notice.sourceUrl;
+    link.target="_blank";
+    link.rel="noopener noreferrer";
+    link.textContent=notice.sourceLabel||"查看官方公告";
+    banner.append(link);
+  }
+  planner.before(banner);
 }
 
 function render(){
@@ -104,7 +138,7 @@ function buildTimeline(plans,direction){
       '<div class="plan-label">'+
         '<div class="plan-label-top"><strong>'+p.name+'</strong>'+tag+'</div>'+
         '<div class="plan-time"><b>'+p.depart.time+'</b><i></i><b>次日 '+p.arrive.time+'</b></div>'+
-        '<div class="plan-days"><span>开行</span>'+weekdaysText(p)+'</div>'+
+        '<div class="plan-days"><span>参考开行</span>'+weekdaysText(p)+'</div>'+
       '</div>';
   });
   labels.innerHTML=labelHtml;
@@ -281,7 +315,7 @@ function openTripModal(p,bar){
 
   modalContent.innerHTML=
     '<div class="modal-body">'+
-      '<div class="modal-kicker">'+p.direction.replace("-"," → ")+' · '+weekdaysText(p)+'运行</div>'+
+      '<div class="modal-kicker">'+p.direction.replace("-"," → ")+' · 参考开行 '+weekdaysText(p)+'</div>'+
       '<div class="modal-heading-row">'+
         '<h2 id="modalTitle" class="modal-title">'+
           p.depart.time+' '+p.depart.station+
