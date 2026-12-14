@@ -1,6 +1,7 @@
 const DAY_NAMES=["周一","周二","周三","周四","周五","周六","周日"];
 const WEEK_COPIES=21;
 const BASE_WEEK_OFFSET=10;
+const DAY_MS=24*60*60*1000;
 
 const planner=document.querySelector("#planner");
 const hideTight=document.querySelector("#hideTight");
@@ -28,6 +29,17 @@ function segmentDuration(s){
 }
 function tripDuration(p){return mins(p.arrive)-mins(p.depart);}
 function weekdaysText(p){return p.weekdays.map(function(d){return DAY_NAMES[d-1];}).join("、");}
+function timelineStartUTC(){
+  const parts=new Intl.DateTimeFormat("en-US",{
+    timeZone:DATA.meta.timezone||"Asia/Shanghai",
+    year:"numeric",month:"2-digit",day:"2-digit"
+  }).formatToParts(new Date());
+  const part=function(type){return Number(parts.find(function(p){return p.type===type;}).value);};
+  const today=Date.UTC(part("year"),part("month")-1,part("day"));
+  const mondayOffset=(new Date(today).getUTCDay()+6)%7;
+  return today-(mondayOffset+BASE_WEEK_OFFSET*7)*DAY_MS;
+}
+function dateUTC(ms){return new Date(ms).toISOString().slice(0,10);}
 function priceNumber(n){
   return Number.isInteger(n)?String(n):Number(n).toFixed(1).replace(/\.0$/,"");
 }
@@ -70,7 +82,7 @@ function renderNotice(){
   const title=document.createElement("strong");
   title.textContent=notice.title;
   const date=document.createElement("span");
-  date.textContent="时刻核对："+meta.version+" · 票价采样："+meta.fareUpdated;
+  date.textContent="公告更新："+meta.version+" · 票价采样："+meta.fareUpdated;
   head.append(title,date);
   banner.append(head);
 
@@ -79,14 +91,18 @@ function renderNotice(){
     p.textContent=message;
     banner.append(p);
   });
-  if(notice.sourceUrl){
+  [
+    {url:notice.sourceUrl,label:notice.sourceLabel||"查看中国铁路公告"},
+    {url:notice.regionalSourceUrl,label:notice.regionalSourceLabel||"查看成都局说明"}
+  ].forEach(function(source){
+    if(!source.url) return;
     const link=document.createElement("a");
-    link.href=notice.sourceUrl;
+    link.href=source.url;
     link.target="_blank";
     link.rel="noopener noreferrer";
-    link.textContent=notice.sourceLabel||"查看官方公告";
+    link.textContent=source.label;
     banner.append(link);
-  }
+  });
   planner.before(banner);
 }
 
@@ -103,7 +119,7 @@ function render(){
       '<header class="direction-head">'+
         '<div class="direction-title">'+
           '<span class="route-dot"></span>'+
-          '<div><h2>'+fromTo[0]+' → '+fromTo[1]+'</h2><span>'+plans.length+' 套常态方案</span></div>'+
+          '<div><h2>'+fromTo[0]+' → '+fromTo[1]+'</h2><span>'+plans.length+' 套旧图参考方案</span></div>'+
         '</div>'+
         '<div class="direction-hint">深色区段代表夜间动卧 · 点击方案查看详情</div>'+
       '</header>';
@@ -138,7 +154,7 @@ function buildTimeline(plans,direction){
       '<div class="plan-label">'+
         '<div class="plan-label-top"><strong>'+p.name+'</strong>'+tag+'</div>'+
         '<div class="plan-time"><b>'+p.depart.time+'</b><i></i><b>次日 '+p.arrive.time+'</b></div>'+
-        '<div class="plan-days"><span>参考开行</span>'+weekdaysText(p)+'</div>'+
+        '<div class="plan-days"><span>旧图参考</span>'+weekdaysText(p)+'</div>'+
       '</div>';
   });
   labels.innerHTML=labelHtml;
@@ -166,13 +182,22 @@ function buildTimeline(plans,direction){
   const rows=document.createElement("div");
   rows.className="rows";
   const dayWidth=getDayWidth();
+  const startUTC=timelineStartUTC();
+  const oldLastDay=DATA.meta.legacyLastDeparture;
 
   for(let d=0;d<WEEK_COPIES*7;d++){
     const head=document.createElement("div");
     head.className="day-head";
     head.style.left=(d*dayWidth)+"px";
+    const dayUTC=startUTC+d*DAY_MS;
+    const date=new Date(dayUTC);
+    const dayString=dateUTC(dayUTC);
+    if(oldLastDay&&dayString>oldLastDay){
+      head.classList.add("new-timetable-pending");
+      head.title="调图过渡或新运行图：尚未核验完整换乘方案";
+    }
     head.innerHTML=
-      '<div class="day-title">'+DAY_NAMES[d%7]+'</div>'+
+      '<div class="day-title">'+DAY_NAMES[d%7]+'<span class="calendar-date">'+(date.getUTCMonth()+1)+'/'+date.getUTCDate()+'</span></div>'+
       '<div class="hour-scale"><span>00</span><span>06</span><span>12</span><span>18</span></div>';
     heads.append(head);
   }
@@ -185,6 +210,7 @@ function buildTimeline(plans,direction){
     for(let w=0;w<WEEK_COPIES;w++){
       p.weekdays.forEach(function(wd){
         const dayIndex=w*7+(wd-1);
+        if(oldLastDay&&dateUTC(startUTC+dayIndex*DAY_MS)>oldLastDay) return;
         const start=dayIndex*1440+mins(p.depart);
         const end=dayIndex*1440+mins(p.arrive);
 
@@ -212,17 +238,6 @@ function buildTimeline(plans,direction){
   canvas.append(heads,rows);
   scroller.append(canvas);
   shell.append(labels,scroller);
-
-  const weekWidth=dayWidth*7;
-  scroller.addEventListener("scroll",function(){
-    const leftGuard=weekWidth*3;
-    const rightGuard=scroller.scrollWidth-scroller.clientWidth-weekWidth*3;
-    if(scroller.scrollLeft<leftGuard){
-      scroller.scrollLeft+=weekWidth*7;
-    }else if(scroller.scrollLeft>rightGuard){
-      scroller.scrollLeft-=weekWidth*7;
-    }
-  },{passive:true});
 
   return shell;
 }
@@ -315,7 +330,7 @@ function openTripModal(p,bar){
 
   modalContent.innerHTML=
     '<div class="modal-body">'+
-      '<div class="modal-kicker">'+p.direction.replace("-"," → ")+' · 参考开行 '+weekdaysText(p)+'</div>'+
+      '<div class="modal-kicker">'+p.direction.replace("-"," → ")+' · 旧图参考开行 '+weekdaysText(p)+'</div>'+
       '<div class="modal-heading-row">'+
         '<h2 id="modalTitle" class="modal-title">'+
           p.depart.time+' '+p.depart.station+
@@ -339,7 +354,7 @@ function openTripModal(p,bar){
       sleepFocus+
       '<div class="journey-title">完整行程</div>'+
       '<div class="journey">'+journey+'</div>'+
-      '<div class="modal-note">'+DATA.meta.fareNote+'<br>时刻表用于长期方案速查，不代表实时余票。铁路调图、节假日或临时加开时，请以购票当天 12306 显示为准。</div>'+
+      '<div class="modal-note">当前为'+DATA.meta.newTimetableFrom+'调图前旧运行图，仅保守展示截至'+DATA.meta.legacyLastDeparture+'的出发方案。跨调图夜车和新图方案必须重新核对。<br>'+DATA.meta.fareNote+'<br>时刻、车次和运行日均以购票当天12306为准。</div>'+
     '</div>';
 
   modal.classList.add("is-open");

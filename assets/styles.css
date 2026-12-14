@@ -35,12 +35,13 @@ h1{margin:0;font-size:29px;line-height:1.1;letter-spacing:-.035em}h1 span{color:
 .switch-control input:checked + .switch-track{background:var(--blue)}.switch-control input:checked + .switch-track span{transform:translateX(14px)}
 main{display:grid;gap:22px}
 .planner{display:grid;gap:22px}
-.schedule-notice{padding:15px 19px;border:1px solid #d8e1ef;border-radius:15px;background:rgba(255,255,255,.78);box-shadow:var(--shadow-sm);font-size:12px;line-height:1.65;color:#5c6a80}
+.schedule-notice{padding:15px 19px;border:1px solid #d8e1ef;border-left:3px solid #d1a05e;border-radius:15px;background:rgba(255,255,255,.88);box-shadow:var(--shadow-sm);font-size:12px;line-height:1.65;color:#5c6a80}
 .schedule-notice-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px 16px;margin-bottom:6px}
 .schedule-notice-head strong{font-size:13px;color:#2b4677}
 .schedule-notice-head span{font-size:10px;color:#8894a8;font-variant-numeric:tabular-nums}
 .schedule-notice p{margin:5px 0}
 .schedule-notice a{display:inline-block;margin-top:4px;color:#285ec4;font-size:11px;font-weight:700;text-decoration:none}
+.schedule-notice a + a{margin-left:14px}
 .schedule-notice a:hover{text-decoration:underline}
 .direction-card{background:rgba(255,255,255,.88);border:1px solid #e1e6ed;border-radius:20px;box-shadow:var(--shadow-sm);overflow:hidden}
 .direction-head{height:64px;padding:0 18px 0 22px;display:flex;align-items:center;justify-content:space-between;gap:18px;border-bottom:1px solid var(--line)}
@@ -69,6 +70,9 @@ main{display:grid;gap:22px}
 .canvas{position:relative;min-width:calc(var(--day-width) * 147)}
 .day-heads{height:58px;position:relative;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#fff,#fbfcfe)}
 .day-head{position:absolute;top:0;height:58px;width:var(--day-width);border-right:1px solid #dfe4ec;color:#4b576b}.day-title{height:32px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.day-title .calendar-date{margin-left:7px;font-size:10px;font-weight:500;color:#8794a6;font-variant-numeric:tabular-nums}
+.day-head.new-timetable-pending{background:#fff8ef;color:#936b3f}
+.day-head.new-timetable-pending .calendar-date{color:#a47b50}
 .hour-scale{height:26px;position:relative;color:#9aa4b4;font-size:9px;font-variant-numeric:tabular-nums}.hour-scale span{position:absolute;bottom:7px;transform:translateX(-50%)}.hour-scale span:first-child{left:0;transform:none}.hour-scale span:nth-child(2){left:25%}.hour-scale span:nth-child(3){left:50%}.hour-scale span:nth-child(4){left:75%}
 .rows{position:relative}
 .row{height:var(--row-h);position:relative;border-bottom:1px solid var(--line-soft);background-image:linear-gradient(to right,rgba(47,111,237,.035) 0 25%,transparent 25% 91.666%,rgba(47,111,237,.035) 91.666% 100%),linear-gradient(to right,transparent calc(25% - .5px),#edf0f5 25%,transparent calc(25% + .5px),transparent calc(50% - .5px),#edf0f5 50%,transparent calc(50% + .5px),transparent calc(75% - .5px),#edf0f5 75%,transparent calc(75% + .5px)),linear-gradient(to right,transparent calc(100% - 1px),#dfe4ec 100%);background-size:var(--day-width) 100%}.row:last-child{border-bottom:0}
