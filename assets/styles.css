@@ -196,3 +196,43 @@ button:focus-visible,input:focus-visible{outline:3px solid #28b29d;outline-offse
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after,dialog::backdrop{animation:none!important;transition:none!important}
 }
+
+/* Wide screens keep the timetable visible throughout playback. */
+.atlasHead{display:none}
+@media(min-width:900px){
+  #journey{width:min(1090px,94vw)}
+  .sheet{display:grid;grid-template-columns:39% 61%;grid-template-rows:auto minmax(0,1fr);height:min(690px,92vh);height:min(690px,92dvh)}
+  .sheetHead{grid-area:1/1;padding:26px 28px 20px;border-bottom:1px solid #e3ecec}
+  .modes{display:none}
+  #dismiss{position:absolute;right:15px;top:11px;z-index:2;background:#1b272b;color:#d7e5e8}
+  #dismiss:hover,#speed:hover{background:#2c3f45}
+  #pane{display:contents}
+  #schedule{grid-area:2/1;display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain;padding:16px 18px;gap:7px}
+  .ride,.change{transition:background-color .35s,box-shadow .35s}
+  .ride{border-radius:14px;padding:9px 10px}
+  .ride.current{background:#e7f7f2;box-shadow:inset 3px 0 #12987f}
+  .ride.current .stop span{background:#128871;box-shadow:0 0 0 4px #bce9dd}
+  .change{margin:0;background:#f0f5f6;color:#526874}
+  .change.risky{background:#fff1dd;color:#904306}
+  .change.current{color:#8d4600;background:#fff0cc;box-shadow:inset 3px 0 #e59529}
+  .fine{margin-top:auto;padding-top:6px}
+  #atlas{grid-area:1/2/3/3;display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain;background:#050809;color:#f2f8fa;--ink:#f2f8fa;--surface:#182528;--sub:#a5b8bf}
+  .atlasHead{position:sticky;top:0;z-index:1;background:#050809;display:flex;align-items:center;gap:9px;min-height:66px;padding:0 28px;color:#d5e4e5;font-size:16px;font-weight:600}
+  .atlasHead svg{width:21px;height:21px;fill:none;stroke:#8ee4cf;stroke-width:1.8}
+  #plot{flex:1;min-height:300px;position:relative}
+  #plot svg{position:absolute;width:100%;height:100%;max-height:none}
+  .player{padding:18px 30px 16px}
+  #stage{font-size:21px}
+  #clock{font-size:19px;letter-spacing:.5px}
+  .playback{gap:18px}
+  #play{min-width:104px}
+  #play:hover{background:#b1fbe6}
+  .mapNote{margin-top:8px}
+}
+@media(min-width:900px) and (max-height:755px){
+  .sheetHead{padding:16px 24px}
+  #schedule{gap:4px;padding:10px}
+  .ride{padding:7px}
+  .onboard{padding-block:11px}
+  .change{padding:6px}
+}

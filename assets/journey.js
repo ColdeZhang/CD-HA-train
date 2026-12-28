@@ -5,6 +5,7 @@ const stations = {
   江阴:[120.2754,31.8621], 张家港:[120.6708,31.8195], 南京南:[118.7931,31.9707]
 };
 const dialog=$('journey');
+const wide=matchMedia('(min-width: 900px)');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const pad=n=>String(n).padStart(2,'0');
 const stamp=minutes=>short(add(date,Math.floor(minutes/1440)))+' '+
@@ -29,10 +30,10 @@ function timetable(plan,phases){
     <span></span><strong>${station}</strong></div>`;
   const fare=k=>phases.reduce((sum,s)=>sum+(s.fare?.[k]||0),0);
   return phases.map(s=>s.train?
-    `<section class="ride">${stop(s.from,s.start)}
+    `<section class="ride" id="stage${s.index}">${stop(s.from,s.start)}
       <div class="onboard"><b>${s.train}</b> · ${s.sleeper?'夜间动卧':'接驳'}<small>${minutesText(s.end-s.start)}</small></div>
       ${stop(s.to,s.end)}</section>`:
-    `<div class="change ${s.tight?'risky':''}"><span>⇄</span> ${s.transferAt}站内换乘 · ${s.waitMinutes} 分钟${s.tight?' · 紧张':''}</div>`
+    `<div id="stage${s.index}" class="change ${s.tight?'risky':''}"><span>⇄</span> ${s.transferAt}站内换乘 · ${s.waitMinutes} 分钟${s.tight?' · 紧张':''}</div>`
   ).join('')+`<div class="fine">${plan.validTo?'旧图参考价 ¥'+fare('min')+'–'+fare('max')+'（含动卧）':'购票前请核对每段的乘车日期和席别。'}</div>`;
 }
 
@@ -111,7 +112,17 @@ function createPlayer(phases){
     const current=s.start+Math.floor(fraction*(s.end-s.start));
     const step=done?phases.length:s.index;
     if(step!==active){
+      if(active>=0 && active<phases.length) $('stage'+active).classList.remove('current');
       active=step;
+      const row=$('stage'+s.index);
+      row.classList.toggle('current',!done);
+      if(wide.matches && dialog.open){
+        const list=$('schedule');
+        const bounds=row.getBoundingClientRect(), area=list.getBoundingClientRect();
+        if(bounds.top<area.top || bounds.bottom>area.bottom){
+          list.scrollTo({top:list.scrollTop+bounds.top-area.top-12,behavior:reduced.matches?'instant':'smooth'});
+        }
+      }
       $('stage').textContent=done?'抵达'+s.to:s.train||s.transferAt+'换乘';
       $('status').textContent=done?'行程结束 · 全程 '+duration(s.end-phases[0].start):
         s.train?`${s.from} → ${s.to} · ${s.sleeper?'夜间动卧':'接驳'} · ${s.arrive} 到`:
@@ -184,19 +195,23 @@ function mode(map){
   const pane=$('pane');
   const before=dialog.open ? pane.getBoundingClientRect().height : 0;
   resizeMotion?.cancel();
-  if(!map) pausePlayer();
-  dialog.classList.toggle('dark',map);
+  if(!wide.matches && !map) pausePlayer();
+  dialog.classList.toggle('dark',map && !wide.matches);
   $('scheduleMode').setAttribute('aria-pressed',String(!map));
   $('mapMode').setAttribute('aria-pressed',String(map));
-  $('schedule').hidden=map;
-  $('atlas').hidden=!map;
+  $('schedule').hidden=map && !wide.matches;
+  $('atlas').hidden=!map && !wide.matches;
   pane.scrollTop=0;
-  if(before && !reduced.matches){
+  if(before && !wide.matches && !reduced.matches){
     const after=pane.getBoundingClientRect().height;
     resizeMotion=pane.animate([{height:before+'px'},{height:after+'px'}],
       {duration:300,easing:'cubic-bezier(.2,.75,.25,1)'});
   }
 }
+
+wide.addEventListener('change',()=>{
+  if(dialog.open) mode(!wide.matches || $('mapMode').getAttribute('aria-pressed')==='true');
+});
 
 function showJourney(plan){
   const phases=phasesOf(plan);
@@ -209,6 +224,8 @@ function showJourney(plan){
   mode(false);
   document.documentElement.classList.add('locked');
   dialog.showModal();
+  $('schedule').scrollTop=0;
+  $('atlas').scrollTop=0;
 }
 
 function dismiss(){
