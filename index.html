@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#112c43">
 <title>成都 ↔ 海安 · 夜间动卧时刻表</title>
-<link rel="stylesheet" href="assets/styles.css?v=1228m3">
-<script defer src="assets/app.js?v=1228m3"></script>
-<script defer src="assets/journey.js?v=1228m3"></script>
+<link rel="stylesheet" href="assets/styles.css?v=1228s1">
+<script defer src="assets/app.js?v=1228s1"></script>
+<script defer src="assets/route-map.js?v=1228s1"></script>
+<script defer src="assets/journey.js?v=1228s1"></script>
 </head>
 <body>
 <header><div class="wrap hero">
@@ -40,10 +41,12 @@
     <div class="sheetHead">
       <div class="row">
         <div><h2 id="routeTitle"></h2><small id="routeMeta"></small></div>
+        <button id="live" hidden aria-pressed="false" title="按浏览器当前时间与计划时刻推算">实时</button>
         <button id="dismiss" aria-label="关闭详情" autofocus>
           <svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18L18 6"/></svg>
         </button>
       </div>
+      <div id="liveSummary" hidden></div>
       <div class="modes" role="group" aria-label="详情模式">
         <button id="scheduleMode" aria-pressed="true" aria-controls="schedule">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>时刻表
@@ -57,7 +60,14 @@
       <div id="schedule"></div>
       <div id="atlas" hidden>
         <div class="atlasHead"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="3"/><circle cx="19" cy="18" r="3"/><path d="M8 6h9a3 3 0 010 6H7a3 3 0 000 6h9"/></svg>行程示意图</div>
-        <div id="plot"></div>
+        <div id="plot">
+          <div id="drawing" tabindex="0" aria-label="路线示意图，可用加减键缩放和方向键移动"></div>
+          <div class="zoomTools">
+            <button id="plus" aria-label="放大查看途经站">＋</button>
+            <button id="minus" aria-label="缩小地图">−</button>
+            <button id="fit" aria-label="恢复全景">全景</button>
+          </div>
+        </div>
         <div class="player">
           <div class="row"><strong id="stage"></strong><time id="clock"></time></div>
           <div id="status"></div>
@@ -66,10 +76,22 @@
             <input type="range" id="scrub" min="0" step="1" value="0" aria-label="行程播放进度">
             <button id="speed" aria-label="切换播放速度">1×</button>
           </div>
-          <div class="mapNote">站点按坐标连线 · 分段压缩时间 · 非实际轨迹</div>
+          <div class="mapNote">距离已缩放 · 放大查看途经站 · 位置按时刻表推算</div>
         </div>
       </div>
     </div>
+  </div>
+</dialog>
+<dialog id="calls" aria-labelledby="trainTitle">
+  <div class="callsBox">
+    <div class="callsHeader">
+      <div class="row"><h2 id="trainTitle"></h2><button id="returnTrip" aria-label="关闭途经站" autofocus>×</button></div>
+      <div id="trainExtent"></div>
+      <div id="ourRide"></div>
+    </div>
+    <div class="callHead"><span>站名</span><span>到达</span><span>出发</span><span>停留</span></div>
+    <div id="callRows" tabindex="0"></div>
+    <div id="callSource"></div>
   </div>
 </dialog>
 </body></html>
