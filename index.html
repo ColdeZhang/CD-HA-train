@@ -70,17 +70,17 @@ layout: null
             <button id="fit" aria-label="恢复全景">全景</button>
           </div>
         </div>
-        <div class="player">
-          <div class="row"><strong id="stage"></strong><time id="clock"></time></div>
-          <div id="status"></div>
-          <div class="row playback">
-            <button id="play"><svg viewBox="0 0 24 24"><path id="playIcon"/></svg><span id="action"></span></button>
-            <input type="range" id="scrub" min="0" step="1" value="0" aria-label="行程播放进度">
-            <button id="speed" aria-label="切换播放速度">1×</button>
-          </div>
-          <div class="mapNote">距离已缩放 · 放大查看途经站 · 位置按时刻表推算</div>
-        </div>
       </div>
+    </div>
+    <div class="player" role="group" aria-label="行程播放器">
+      <div class="row"><strong id="stage"></strong><time id="clock"></time></div>
+      <div id="status"></div>
+      <div class="row playback">
+        <button id="play"><svg viewBox="0 0 24 24"><path id="playIcon"/></svg><span id="action"></span></button>
+        <input type="range" id="scrub" min="0" step="1" value="0" aria-label="行程播放进度">
+        <button id="speed" aria-label="切换播放速度">1×</button>
+      </div>
+      <div class="playerHint"><span>按时刻表推算 · 拖动进度条查看沿途位置</span><span>距离已缩放 · 放大查看途经站 · 位置按时刻表推算</span></div>
     </div>
   </div>
 </dialog>

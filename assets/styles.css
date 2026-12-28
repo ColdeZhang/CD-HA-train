@@ -145,7 +145,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #28b29d;outline-offse
 .change{background:#e8f6f2;color:#106962;border-radius:10px;padding:8px;text-align:center;margin:5px 0;font-size:14px}
 .change span{font-size:17px;vertical-align:middle;margin-right:6px}
 .risky{background:#fff1dd;color:#904306}
-.fine,.mapNote{text-align:center;color:var(--sub);font-size:12px;margin-top:13px}
+.fine,.playerHint{text-align:center;color:var(--sub);font-size:12px;margin-top:13px}
 
 /* Route diagram and player */
 #journey.dark{--ink:#f2f8fa;--base:#050809;--surface:#172125;--sub:#a5b8bf;--selected:#a7f3dc}
@@ -162,7 +162,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #28b29d;outline-offse
 .reached{stroke:#6bf5ce;fill:#13755e}
 #traveller .countdown,#traveller.waiting .moving{display:none}
 #traveller.waiting .countdown{display:inline}
-.player{padding:15px 24px 20px;border-top:1px solid #203033}
+.player{flex:none;padding:15px 24px 20px;border-top:1px solid #203033}
 #stage{color:#79ebcc;font-size:19px}
 #stage.waiting{color:#ffc277}
 #clock{font-size:16px;font-weight:600}
@@ -170,7 +170,9 @@ button:focus-visible,input:focus-visible{outline:3px solid #28b29d;outline-offse
 #play{background:#94eed5;color:#0d312c;border-radius:24px;min-width:90px}
 #journey #play svg{fill:currentColor;stroke:none;width:17px}
 #speed{color:var(--ink);background:var(--surface);min-width:52px;padding:0 6px}
-#scrub{margin:0;width:0;flex:1;min-width:0;appearance:none;height:44px;background:linear-gradient(to right,#7ae5c9 var(--fill),#334246 var(--fill)) center/100% 4px no-repeat;touch-action:pan-y}
+@property --played{syntax:"<color>";inherits:false;initial-value:#7ae5c9}
+@property --rail{syntax:"<color>";inherits:false;initial-value:#334246}
+#scrub{--played:#7ae5c9;--rail:#334246;transition:--played .32s,--rail .32s;margin:0;width:0;flex:1;min-width:0;appearance:none;height:44px;background:linear-gradient(to right,var(--played) var(--fill),var(--rail) var(--fill)) center/100% 4px no-repeat;touch-action:pan-y}
 #scrub::-webkit-slider-thumb{appearance:none;height:15px;width:15px;border-radius:50%;background:#d0fff2}
 #scrub::-moz-range-thumb{height:15px;width:15px;border:0;border-radius:50%;background:#d0fff2}
 @media(max-width:540px){
@@ -184,14 +186,14 @@ button:focus-visible,input:focus-visible{outline:3px solid #28b29d;outline-offse
   .onboard{margin-left:70.5px;padding:12px 0 12px 14px;font-size:13px}
   .onboard small{margin-left:6px}
   .change{font-size:13px}
-  #routeMeta,.mapNote{font-size:12px}
+  #routeMeta,.playerHint{font-size:12px}
 }
 @media(max-height:680px){
   .sheetHead{padding-top:10px}
   .modes{margin-top:8px}
   .player{padding-top:9px;padding-bottom:10px}
   #plot svg{max-height:max(240px,calc(96dvh - 296px))}
-  .mapNote{margin-top:6px}
+  .playerHint{margin-top:6px}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after,dialog::backdrop{animation:none!important;transition:none!important}
@@ -201,13 +203,13 @@ button:focus-visible,input:focus-visible{outline:3px solid #28b29d;outline-offse
 .atlasHead{display:none}
 @media(min-width:900px){
   #journey{width:min(1090px,94vw)}
-  .sheet{display:grid;grid-template-columns:39% 61%;grid-template-rows:auto minmax(0,1fr);height:min(690px,92vh);height:min(690px,92dvh)}
+  .sheet{display:grid;grid-template-columns:39% 61%;grid-template-rows:auto minmax(0,1fr) auto;height:min(690px,92vh);height:min(690px,92dvh)}
   .sheetHead{grid-area:1/1;padding:26px 28px 20px;border-bottom:1px solid #e3ecec}
   .modes{display:none}
   #dismiss{position:absolute;right:15px;top:11px;z-index:2;background:#1b272b;color:#d7e5e8}
   #dismiss:hover,#speed:hover{background:#2c3f45}
   #pane{display:contents}
-  #schedule{grid-area:2/1;display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain;padding:12px 18px;gap:6px}
+  #schedule{grid-area:2/1/4/2;display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain;padding:12px 18px;gap:6px}
   .ride{border-radius:14px;padding:9px 10px}
   .change{margin:0;background:#f0f5f6;color:#526874}
   .change.risky{background:#fff1dd;color:#904306}
@@ -217,13 +219,13 @@ button:focus-visible,input:focus-visible{outline:3px solid #28b29d;outline-offse
   .atlasHead svg{width:21px;height:21px;fill:none;stroke:#8ee4cf;stroke-width:1.8}
   #plot{flex:1;min-height:300px;position:relative}
   #plot svg{position:absolute;width:100%;height:100%;max-height:none}
-  .player{padding:18px 30px 16px}
+  .player{grid-area:3/2;padding:18px 30px 16px;background:#050809;--ink:#f2f8fa;--surface:#182528;--sub:#a5b8bf;color:var(--ink)}
   #stage{font-size:21px}
   #clock{font-size:19px;letter-spacing:.5px}
   .playback{gap:18px}
   #play{min-width:104px}
-  #play:hover{background:#b1fbe6}
-  .mapNote{margin-top:8px}
+  #play:hover{background-color:#b1fbe6}
+  .playerHint{margin-top:8px}
 }
 @media(min-width:900px) and (max-height:755px), (min-width:900px) and (max-width:990px){
   .sheetHead{padding:16px 24px}
@@ -320,3 +322,52 @@ button:focus-visible,input:focus-visible{outline:3px solid #28b29d;outline-offse
   background-image:linear-gradient(to right,var(--elapsed) var(--progress,0%),transparent var(--progress,0%));
 }
 @media(min-width:541px) and (max-width:899px){.ride.current{border-radius:12px}}
+
+
+/* The same controls stay anchored as the timetable fades into the map. */
+.playerHint{display:grid}
+.playerHint span{grid-area:1/1;transition:opacity .25s,transform .32s}
+.playerHint span:first-child{opacity:0;transform:translateY(-4px);visibility:hidden}
+#speed,#stage,#clock,#status,.player,.playerHint,.modes{
+  transition:color .32s,background-color .32s,border-color .32s
+}
+#play{transition:color .32s,background-color .32s,transform .18s}
+@media(max-width:899px){
+  .sheet{height:min(820px,92vh);height:min(820px,92dvh)}
+  #pane{flex:1;min-height:0}
+  #atlas,#plot,#drawing{height:100%}
+  #plot svg{height:100%;max-height:none}
+  #schedule{padding-bottom:10px}
+  .player{background:var(--base);padding-block:11px 14px}
+  .playerHint{margin-top:6px}
+  #journey:not(.dark) .player{border-color:#d8e9e6;background:#f6fbfa}
+  #journey:not(.dark) #play{background:#08766e;color:#fff}
+  #journey:not(.dark) #speed{background:#e4f1ee;color:#19564f}
+  #journey:not(.dark) #scrub{--played:#0d9382;--rail:#ccdfdc}
+  #journey:not(.dark) #scrub::-webkit-slider-thumb{background:#08766e;box-shadow:0 0 0 3px #08766e22}
+  #journey:not(.dark) #scrub::-moz-range-thumb{background:#08766e;box-shadow:0 0 0 3px #08766e22}
+  #journey:not(.dark) #stage{color:#04695f}
+  #journey:not(.dark) #stage.waiting{color:#965009}
+  #journey:not(.dark) #status{color:#405660}
+  #journey:not(.dark) .playerHint span:first-child{opacity:1;transform:none;visibility:visible}
+  #journey:not(.dark) .playerHint span:last-child{opacity:0;transform:translateY(4px);visibility:hidden}
+  #scrub::-webkit-slider-thumb{transition:background .32s,box-shadow .32s}
+  #scrub::-moz-range-thumb{transition:background .32s,box-shadow .32s}
+}
+@media(max-width:540px){
+  .sheet{height:min(820px,96vh);height:min(820px,96dvh)}
+  #status{margin:1px 0 6px}
+}
+@media(max-width:899px) and (max-height:675px){
+  .player{padding-block:6px}
+  .playerHint{display:none}
+  #stage,#clock{font-size:15px}
+  #status{font-size:13px;margin:0 0 2px}
+}
+@media(max-width:899px) and (max-height:480px){
+  .sheet{overflow:auto}
+  #pane{min-height:176px}
+  .sheetHead{padding:6px 12px}
+  .modes{margin-top:4px}
+  .player{padding:4px 12px}
+}

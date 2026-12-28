@@ -35,7 +35,7 @@ function timetable(plan,phases){
 
 // Convert clock times to minutes relative to the itinerary's departure day.
 function attachStops(ride){
-  const record=data.trains[ride.train.split('/')[0]];
+  const record=data.trains[ride.stopsKey ?? ride.train.split('/')[0]];
   let last=0;
   function unwrap(clock){
     if(clock==='—') return null;
@@ -104,13 +104,7 @@ function createPlayer(phases){
     active=step;
     const row=$('stage'+s.index);
     row.classList.add('current');
-    if(dialog.open && (wide.matches || (following && !$('schedule').hidden))){
-      const list=$(wide.matches?'schedule':'pane');
-      const bounds=row.getBoundingClientRect(), area=list.getBoundingClientRect();
-      if(bounds.top<area.top || bounds.bottom>area.bottom){
-        list.scrollTo({top:list.scrollTop+bounds.top-area.top-12,behavior:reduced.matches?'instant':'smooth'});
-      }
-    }
+    revealPhase(row);
     $('stage').textContent=done?'抵达'+s.to:s.train||s.transferAt+'换乘';
     $('stage').classList.toggle('waiting',!s.train);
     for(let i=0;i<=rides.length;i++){
@@ -227,27 +221,29 @@ function createPlayer(phases){
 }
 
 let player;
-let resizeMotion;
-function mode(map){
-  const pane=$('pane');
-  const before=dialog.open ? pane.getBoundingClientRect().height : 0;
-  resizeMotion?.cancel();
-  if(!wide.matches && !map) player.pause();
-  dialog.classList.toggle('dark',map && !wide.matches);
-  $('scheduleMode').setAttribute('aria-pressed',String(!map));
-  $('mapMode').setAttribute('aria-pressed',String(map));
-  $('schedule').hidden=map && !wide.matches;
-  $('atlas').hidden=!map && !wide.matches;
-  pane.scrollTop=0;
-  if(before && !wide.matches && !reduced.matches){
-    const after=pane.getBoundingClientRect().height;
-    resizeMotion=pane.animate([{height:before+'px'},{height:after+'px'}],
-      {duration:300,easing:'cubic-bezier(.2,.75,.25,1)'});
+function revealPhase(row){
+  if(!dialog.open || $('schedule').hidden || !row) return;
+  const list=$(wide.matches?'schedule':'pane');
+  const bounds=row.getBoundingClientRect(),area=list.getBoundingClientRect();
+  if(bounds.top<area.top || bounds.bottom>area.bottom){
+    list.scrollTo({top:list.scrollTop+bounds.top-area.top-12,behavior:reduced.matches?'instant':'smooth'});
   }
 }
 
+// Only the content above the transport changes. The shared slider retains
+// focus, its current time, playback rate and live/paused state.
+function mode(map){
+  const narrowMap=map && !wide.matches;
+  dialog.classList.toggle('dark',narrowMap);
+  $('scheduleMode').setAttribute('aria-pressed',String(!map));
+  $('mapMode').setAttribute('aria-pressed',String(map));
+  $('schedule').hidden=narrowMap;
+  $('atlas').hidden=!map && !wide.matches;
+  if(!narrowMap && dialog.open) revealPhase($('schedule').querySelector('.current'));
+}
+
 wide.addEventListener('change',()=>{
-  if(dialog.open) mode(!wide.matches || $('mapMode').getAttribute('aria-pressed')==='true');
+  if(dialog.open) mode($('mapMode').getAttribute('aria-pressed')==='true');
 });
 
 function showJourney(plan){
@@ -266,6 +262,7 @@ function showJourney(plan){
   mode(false);
   document.documentElement.classList.add('locked');
   dialog.showModal();
+  $('pane').scrollTop=0;
   $('schedule').scrollTop=0;
   $('atlas').scrollTop=0;
 }
