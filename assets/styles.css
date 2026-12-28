@@ -89,3 +89,13 @@ label,footer{font-size:13px}
 .times b{font-size:26px}
 h1{font-size:23px}
 }
+@media(max-width:800px){
+.controls{grid-template-columns:minmax(0,1fr)}
+.controls>*{min-width:0}
+#date{width:0;flex:1 1 0}
+}
+@media(max-width:360px){
+.bar button{min-width:36px;padding:0 6px}
+#date{font-size:14px}
+#week b{font-size:11px;letter-spacing:-.25px}
+}
