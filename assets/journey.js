@@ -97,12 +97,23 @@ function createPlayer(phases){
   const rides=phases.filter(s=>s.train);
   const first=phases[0],last=phases.at(-1),total=last.finish;
   const slider=$('scrub'),live=$('live');
+  // Use the same compressed time scale for phase boundaries and seeking.
+  $('rail').innerHTML=phases.map(p=>
+    `<span id="rail${p.index}" class="${p.train?'ridePart':'waitPart'}" style="left:${p.begin/total*100}%;width:${(p.finish-p.begin)/total*100}%"></span>`
+  ).join('');
   slider.max=total;
   let position=0,rate=1,frame=0,previous=0,active=-1,following=false;
-  $('speed').textContent='1×';
+  function showRate(){
+    $('speed').textContent=rate+'×';
+    $('speed').setAttribute('aria-label','切换播放速度，当前 '+rate+' 倍');
+  }
+  showRate();
   function highlight(step,s,done){
     if(active>=0) $('stage'+Math.min(active,last.index)).classList.remove('current');
     active=step;
+    for(const p of phases) $('rail'+p.index).style.setProperty('--filled',p.index<step?1:0);
+    $('prevPhase').disabled=step===0;
+    $('nextPhase').disabled=step>=last.index;
     const row=$('stage'+s.index);
     row.classList.add('current');
     revealPhase(row);
@@ -121,19 +132,15 @@ function createPlayer(phases){
     const current=realMinute??(s.start+fraction*(s.end-s.start));
     const step=done?phases.length:s.index;
     if(step!==active) highlight(step,s,done);
+    $('rail'+s.index).style.setProperty('--filled',fraction);
     $('stage'+s.index).style.setProperty('--progress',fraction*100+'%');
     const clock=stamp(Math.floor(current)),point=locate(s,current);
     const info=done?'行程结束 · 全程 '+duration(last.end-first.start):
       s.train?point.info:`剩余 ${Math.ceil(s.end-current)} 分钟 · ${phases[s.index+1].train} ${phases[s.index+1].depart} 发`;
     if($('status').textContent!==info) $('status').textContent=info;
     if($('clock').textContent!==clock) $('clock').textContent=clock;
-    if(following){
-      const summary='按计划推算 · '+clock.slice(6)+' '+(s.train?s.train+' '+info:s.transferAt+'站换乘中');
-      if($('liveSummary').textContent!==summary) $('liveSummary').textContent=summary;
-    }
     slider.setAttribute('aria-valuetext',clock+' '+$('stage').textContent+' '+info);
     slider.value=Math.round(position);
-    slider.style.setProperty('--fill',position/total*100+'%');
     if(s.train){
       $('leg'+s.index).setAttribute('stroke-dashoffset',1-point.distance/s.path.at(-1).distance);
       $('traveller').setAttribute('transform',`translate(${point.x} ${point.y})`);
@@ -165,7 +172,7 @@ function createPlayer(phases){
     following=on;
     live.setAttribute('aria-pressed',String(on));
     dialog.classList.toggle('following',on);
-    $('liveSummary').hidden=!on;
+    $('estimate').hidden=!on;
     $('speed').disabled=on;
     button();
   }
@@ -199,15 +206,18 @@ function createPlayer(phases){
   };
   $('speed').onclick=()=>{
     rate=rate===1?2:rate===2?0.5:1;
-    $('speed').textContent=rate+'×';
+    showRate();
   };
-  slider.oninput=()=>{
+  function seek(target){
     if(following) follow(false);
-    position=Number(slider.value);
+    position=target;
     if(position===total) pause();
     draw();
     button();
-  };
+  }
+  slider.oninput=()=>seek(Number(slider.value));
+  $('prevPhase').onclick=()=>seek(phases[active-1].begin);
+  $('nextPhase').onclick=()=>seek(phases[active+1].begin);
   follow(false);
   draw();
   sync();

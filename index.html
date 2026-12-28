@@ -43,12 +43,10 @@ layout: null
     <div class="sheetHead">
       <div class="row">
         <div><h2 id="routeTitle"></h2><small id="routeMeta"></small></div>
-        <button id="live" hidden aria-pressed="false" title="按浏览器当前时间与计划时刻推算">实时</button>
         <button id="dismiss" aria-label="关闭详情" autofocus>
           <svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18L18 6"/></svg>
         </button>
       </div>
-      <div id="liveSummary" hidden></div>
       <div class="modes" role="group" aria-label="详情模式">
         <button id="scheduleMode" aria-pressed="true" aria-controls="schedule">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>时刻表
@@ -64,6 +62,7 @@ layout: null
         <div class="atlasHead"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="3"/><circle cx="19" cy="18" r="3"/><path d="M8 6h9a3 3 0 010 6H7a3 3 0 000 6h9"/></svg>行程示意图</div>
         <div id="plot">
           <div id="drawing" tabindex="0" aria-label="路线示意图，可用加减键缩放和方向键移动"></div>
+          <small class="mapHint">距离已缩放 · 放大查看途经站</small>
           <div class="zoomTools">
             <button id="plus" aria-label="放大查看途经站">＋</button>
             <button id="minus" aria-label="缩小地图">−</button>
@@ -73,14 +72,26 @@ layout: null
       </div>
     </div>
     <div class="player" role="group" aria-label="行程播放器">
-      <div class="row"><strong id="stage"></strong><time id="clock"></time></div>
+      <div class="row nowPlaying">
+        <strong id="stage"></strong><small id="estimate" hidden>按时刻表推算</small>
+        <time id="clock"></time>
+      </div>
       <div id="status"></div>
-      <div class="row playback">
-        <button id="play"><svg viewBox="0 0 24 24"><path id="playIcon"/></svg><span id="action"></span></button>
+      <div class="timeline">
+        <div id="rail" aria-hidden="true"></div>
         <input type="range" id="scrub" min="0" step="1" value="0" aria-label="行程播放进度">
+      </div>
+      <div class="row playback">
+        <button id="prevPhase" aria-label="上一段" title="上一段">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14M19 5 9 12l10 7z"/></svg>
+        </button>
+        <button id="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="playIcon"/></svg><span id="action"></span></button>
+        <button id="nextPhase" aria-label="下一段" title="下一段">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v14M5 5l10 7-10 7z"/></svg>
+        </button>
+        <button id="live" hidden aria-pressed="false" title="按当前时间跟随行程，位置由时刻表推算">实时</button>
         <button id="speed" aria-label="切换播放速度">1×</button>
       </div>
-      <div class="playerHint"><span>按时刻表推算 · 拖动进度条查看沿途位置</span><span>距离已缩放 · 放大查看途经站 · 位置按时刻表推算</span></div>
     </div>
   </div>
 </dialog>
