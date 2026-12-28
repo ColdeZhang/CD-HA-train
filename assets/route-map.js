@@ -2,6 +2,17 @@
 // transfer stations; identical stations always share one point on a trip.
 function layoutFor(rides){
   const names=[rides[0].from,...rides.map(s=>s.to)];
+  if(names.includes('杭州东')){
+    rides[0].codePoint=[151,213];
+    rides[1].codePoint=[258,148];
+    return {names,points:{
+      成都东:[35,195],绵阳:[50,152],广元:[66,117],汉中:[88,91],西安北:[112,65],
+      西安东:[137,77],合肥南:[196,138],泸州:[63,244],重庆西:[92,248],
+      重庆北:[118,243],万州北:[151,236],宜昌北:[184,229],杭州东:[246,224],
+      桐乡:[268,209],嘉兴南:[282,194],嘉善南:[295,179],上海松江:[307,161],
+      上海虹桥:[317,142],张家港:[302,111],海安:[282,77]
+    },labels:{成都东:[16,163,'start'],杭州东:[246,257],海安:[282,39]}};
+  }
   const north=names.includes('盐城')||names.includes('淮安东');
   const viaNanjing=names.includes('南京南');
   const points=north?{

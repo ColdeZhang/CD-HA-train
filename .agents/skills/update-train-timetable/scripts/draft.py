@@ -4,10 +4,8 @@ import argparse
 import json
 import sys
 from datetime import date
-from pathlib import Path
 
 sys.dont_write_bytecode = True
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "update-train-timetable" / "scripts"))
 from validate import check, parse_calls, read, validate_plan
 
 
@@ -51,7 +49,6 @@ def draft(args, tables, existing):
     day = args.date.isoformat()
     candidate = dict(id=args.id, direction=args.direction,
                      name=f"经{'、'.join(via)} · {len(via)}次换乘",
-                     validFrom=day, validTo=day, candidateWeekdays=[args.date.isoweekday()],
                      depart=dict(station=stations[0], time=legs[0]["depart"], dayOffset=0),
                      arrive=dict(station=stations[-1], time=legs[-1]["arrive"], dayOffset=1),
                      segments=legs)
@@ -60,11 +57,9 @@ def draft(args, tables, existing):
     def signature(p):
         return [(s["train"].split("/")[0], s["from"], s["to"]) for s in p["segments"][::2]]
     for p in existing:
-        if (p.get("validFrom", "") <= day <= p.get("validTo", "9999-12-31")
-                and args.date.isoweekday() in (p.get("weekdays") or p.get("candidateWeekdays"))
-                and signature(p) == signature(candidate)):
+        if signature(p) == signature(candidate):
             raise ValueError(f"与 {p['id']} 重复，请按现有车次维护流程处理")
-    return candidate
+    return {"date": day, "plan": candidate}
 
 
 def main():

@@ -12,9 +12,8 @@ let date = today();
 let data;
 
 function routes(d) {
-  return data.plans.filter(p=>p.direction===direction &&
-    (!p.validFrom || d>=p.validFrom) && (!p.validTo || d<=p.validTo) &&
-    (p.weekdays || p.candidateWeekdays).includes(day(d)) &&
+  const ids=data.calendar[d] || [];
+  return data.plans.filter(p=>p.direction===direction && ids.includes(p.id) &&
     (!$('safe').checked || !tight(p))).sort((a,b)=>Number(tight(a))-Number(tight(b)) ||
     a.arrive.time.localeCompare(b.arrive.time));
 }
@@ -28,7 +27,7 @@ function card(p) {
 
   return `<button class="trip" data-plan="${p.id}" aria-haspopup="dialog">
       <div class="row"><strong>经 ${waits.map(s=>s.transferAt).join('、')}</strong>
-      <small>${p.candidateWeekdays?'待核验 · ':''}${waits.length} 次换乘</small></div>
+      <small>${waits.length} 次换乘</small></div>
       <div class="times">
         <div><b>${a.time}</b>${a.station}</div>
         <div class="rail">${duration(elapsed)}<i></i>次日 ${legDate(b.dayOffset)} 到</div>
@@ -49,18 +48,16 @@ function render(d) {
   const now=today();
   $('week').innerHTML=Array.from('一二三四五六日',(w,i)=>{
     const key=add(monday,i), items=routes(key);
-    const hint=!items.length?'—':items.every(p=>p.candidateWeekdays)?'待核':items.length+'条';
+    const hint=!items.length?'—':items.length+'条';
     return `<button data-date="${key}" aria-pressed="${key===d}">${key===now?'今天':'周'+w}<b>${short(key)}</b><small>${hint}</small></button>`;
   }).join('');
   const plans=routes(d);
-  const {meta:m}=data;
   $('title').textContent=short(d)+' 周'+'一二三四五六日'[day(d)-1]+'出发';
   let note='';
-  if(d<=m.legacyLastDeparture) note='历史运行图 · 仅供回看';
-  else if(d<m.newTimetableFrom) note='调图过渡日，跨夜车次请单独查询 12306。';
-  else if(plans.some(p=>p.candidateWeekdays)) note='标注“待核验”的方案仅有部分日期记录，请核实当天开行情况及接驳。';
-  else if(!plans.length) note='当日暂无匹配方案，可切换日期或查询 12306。';
-  else if(d>m.sampleThrough) note='超出近期查阅范围，以下按星期推算，请核实当日开行情况。';
+  if(!data.calendar[d]) note='该日期暂无核验数据，请查询铁路 12306。';
+  else if(!plans.length) note=$('safe').checked && data.plans.some(p=>p.direction===direction && data.calendar[d].includes(p.id))
+    ? '当天方案均为紧张换乘，可取消隐藏查看。'
+    : '当天未查到符合条件的完整方案，请以铁路 12306 为准。';
   $('results').innerHTML=(note?`<aside>${note}</aside>`:'')+
     '<div class="grid">'+plans.map(card).join('')+'</div>';
 }
@@ -71,9 +68,8 @@ async function init(){
   const trains=JSON.parse($('train-stops').textContent);
   data={...plans,trains};
   const m=data.meta;
-  $('notes').innerHTML=`更新于 ${m.version}。12 月 28 日起采用新图。周一至周三按近期时刻表整理，周五至周日仅列候选。周四未收录。日期下方为筛选后的路线数，不表示余票。
-    <p>旧图截至 12 月 26 日。经江阴的第二趟动卧已无法衔接原接驳。杭州东转 K2160 的开行日仍待确认，暂未列入。</p>
-    <a href="${m.notice.sourceUrl}">全国调图公告</a> · <a href="${m.notice.regionalSourceUrl}">成都局调图说明</a>`;
+  const days=Object.keys(data.calendar).sort();
+  $('notes').innerHTML=`更新于 ${m.version}。按北京时间首段出发日查询，覆盖 ${days[0]} 至 ${days.at(-1)}。日期下方为筛选后的方案数。换乘时间为计划到发间隔，请在 <a href="${m.source}">铁路 12306</a> 核对各段余票和临时调整。`;
   $('week').onclick=e=>{
     const key=e.target.closest('button')?.dataset.date;
     if(key){render(key);$('week').querySelector('[aria-pressed=true]').focus({preventScroll:true});}

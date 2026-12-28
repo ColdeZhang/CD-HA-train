@@ -11,31 +11,19 @@
 
 ## 更新车次
 
-| 任务 | 仓库技能 | 配套工具 |
-| --- | --- | --- |
-| 更新已收录车次、开行日、调图对应关系和换乘 | [维护现有方案](.agents/skills/update-train-timetable/SKILL.md) | [校验时刻与换乘](.agents/skills/update-train-timetable/scripts/validate.py) |
-| 检索其他动卧和接驳、寻找新换乘站、补充方案 | [发现并新增方案](.agents/skills/discover-train-plans/SKILL.md) | [生成单日草案并检查重复](.agents/skills/discover-train-plans/scripts/draft.py) |
+使用唯一的[两周时刻表维护技能](.agents/skills/update-train-timetable/SKILL.md)。每次运行从北京时间当天开始查询 14 个出发日，并查到第 15 天的接驳。逐日核实现有方案、发现新组合、补齐新窗口后清理过期数据。网页仅展示最近一次更新的静态快照。
 
-两项都做时，先维护现有数据，再查找增量。提交前在仓库根目录运行：
+- `data/train-plans.json` 的 `calendar` 以首段出发日期 YYYY-MM-DD 为键，值为当日两个方向已核实的方案 id 数组。空数组表示当日未查到合适方案，缺少日期表示未覆盖。禁止按星期外推。
+- `plans` 保存复用的完整行程。每个方案包含方向、首末站与时刻、交替排列的乘车和换乘段。日期偏移相对首段出发日。跨夜动卧标记 `sleeper`，换乘记录 `waitMinutes` 和可选的 `tight`。
+- `data/train-stops.json` 以车次或 `stopsKey` 为键，记录公开来源和完整站序。同号时刻变化时分开保存。
+- `meta.version` 是两周窗口首日。查询使用 Python 3.9+ 和 requests。清理和校验只用标准库。
 
 ```sh
-python3 .agents/skills/update-train-timetable/scripts/validate.py
+S=.agents/skills/update-train-timetable/scripts
+python3 "$S/prune.py"          # 预览过期记录与失去引用的方案和停站表
+python3 "$S/prune.py" --write  # 确认新窗口已补齐后清理
+python3 "$S/validate.py"
 ```
-
-同号列车跨运行图时刻发生变化时，在新乘车段用 `stopsKey` 指向独立的全程表，避免覆盖历史记录。
-
-更新方案时同步核对 `data/train-stops.json` 中对应车次的全程停站表。每行依次为站名、到达、出发。始发站和终点站缺少的时刻用 — 标识。跨日由时刻先后顺序确定。
-
-每个方案包含：
-- validFrom / validTo 包含当天，按北京时间的首段出发日判断。2026-12-27 为过渡日，暂不排车。
-- candidateWeekdays 仅用于待核验方案，与 weekdays 二选一。meta.sampleThrough 之后提示按星期推算。
-- 旧图参考票价仅供回看。新图不沿用旧价。更新时同步检查首末时刻、换乘站、跨日偏移和换乘间隔。
-- `weekdays`：1=周一 ... 7=周日
-- `depart/arrive`：总行程首末站与时间
-- `segments`：列车区段和站内换乘区段
-- `sleeper: true`：标记夜间动卧区段
-- `waitMinutes`：站内换乘等待分钟数
-- `tight: true`：标记偏紧换乘
 
 ## 本地查看
 

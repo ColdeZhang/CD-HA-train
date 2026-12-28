@@ -3,7 +3,7 @@
 import json
 import re
 import sys
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -62,13 +62,7 @@ def parse_calls(train):
 
 
 def validate_plan(p, tables):
-    start = date.fromisoformat(p.get("validFrom", "0001-01-01"))
-    end = date.fromisoformat(p.get("validTo", "9999-12-31"))
-    check(start <= end, "生效日迟于截止日")
-    check(("weekdays" in p) != ("candidateWeekdays" in p), "开行星期和候选星期必须二选一")
-    days = p.get("weekdays", p.get("candidateWeekdays"))
-    check(isinstance(days, list) and days and len(days) == len(set(days)) and
-          all(type(d) is int and 1 <= d <= 7 for d in days), "开行星期错误")
+    check(not {"weekdays", "candidateWeekdays", "validFrom", "validTo"}.intersection(p), "只允许日历指定日期")
     legs = p["segments"]
     check(len(legs) in (3, 5), "当前地图支持一至两次换乘")
     endpoints = {"成都-海安": ("成都东", "海安"), "海安-成都": ("海安", "成都东")}
@@ -93,6 +87,8 @@ def validate_plan(p, tables):
         b = minutes(leg["arrive"], leg["arriveDayOffset"])
         check(a == previous and b > a, f"{code} 发到时刻、偏移或前段换乘分钟数不符")
         check(type(leg["sleeper"]) is bool, f"{code} sleeper 必须为布尔值")
+        if leg["sleeper"]:
+            check(a < 1440 <= b, "动卧必须跨夜")
         sleepers += leg["sleeper"]
         calls = tables[key]
         board, alight = calls[station][1], calls[leg["to"]][0]
@@ -107,9 +103,10 @@ def main():
     doc = read("train-plans.json")
     meta = doc["meta"]
     check(meta["timezone"] == "Asia/Shanghai", "时区应为 Asia/Shanghai")
-    date.fromisoformat(meta["version"])
-    check(date.fromisoformat(meta["legacyLastDeparture"]) < date.fromisoformat(meta["newTimetableFrom"])
-          <= date.fromisoformat(meta["sampleThrough"]), "运行图或采样日期顺序错误")
+    start = date.fromisoformat(meta["version"])
+    check(meta["source"].startswith("https://kyfw.12306.cn/"), "请记录铁路查询来源")
+    expected = [(start + timedelta(days=i)).isoformat() for i in range(14)]
+    check(list(doc["calendar"]) == expected, "日历必须从更新日开始按顺序覆盖连续 14 天")
     tables, ids, errors = {}, set(), []
     for key, train in read("train-stops.json").items():
         try:
@@ -125,6 +122,14 @@ def main():
         except (KeyError, ValueError, TypeError, AttributeError) as exc:
             errors.append(f"{name} {type(exc).__name__} {exc}")
     check(doc["plans"] and not errors, "\n".join(errors) or "无方案")
+    referenced = set()
+    for day, routes in doc["calendar"].items():
+        check(isinstance(routes, list) and len(routes) == len(set(routes)), f"{day} 方案重复或格式错误")
+        check(set(routes) <= ids, f"{day} 未知方案 {set(routes)-ids}")
+        referenced.update(routes)
+    check(ids == referenced, f"未使用方案 {ids-referenced}")
+    used = {s.get("stopsKey", s["train"].split("/")[0]) for p in doc["plans"] for s in p["segments"][::2]}
+    check(used == set(tables), f"未使用停站表 {set(tables)-used}")
     print(f"通过：{len(ids)} 套方案，{len(tables)} 份停站表，{sum(map(len, tables.values()))} 条停站记录。")
 
 
