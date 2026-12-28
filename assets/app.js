@@ -28,7 +28,7 @@ function card(p) {
 
   return `<button class="trip" data-plan="${p.id}" aria-haspopup="dialog">
       <div class="row"><strong>经 ${waits.map(s=>s.transferAt).join('、')}</strong>
-      <small>${waits.length} 次换乘</small></div>
+      <small>${p.candidateWeekdays?'待核验 · ':''}${waits.length} 次换乘</small></div>
       <div class="times">
         <div><b>${a.time}</b>${a.station}</div>
         <div class="rail">${duration(elapsed)}<i></i>次日 ${legDate(b.dayOffset)} 到</div>
@@ -49,7 +49,7 @@ function render(d) {
   const now=today();
   $('week').innerHTML=Array.from('一二三四五六日',(w,i)=>{
     const key=add(monday,i), items=routes(key);
-    const hint=items[0]?.candidateWeekdays?'待核':items.length?items.length+'条':'—';
+    const hint=!items.length?'—':items.every(p=>p.candidateWeekdays)?'待核':items.length+'条';
     return `<button data-date="${key}" aria-pressed="${key===d}">${key===now?'今天':'周'+w}<b>${short(key)}</b><small>${hint}</small></button>`;
   }).join('');
   const plans=routes(d);
@@ -58,8 +58,8 @@ function render(d) {
   let note='';
   if(d<=m.legacyLastDeparture) note='历史运行图 · 仅供回看';
   else if(d<m.newTimetableFrom) note='调图过渡日，跨夜车次请单独查询 12306。';
-  else if(plans[0]?.candidateWeekdays) note='候选方案 · 仅部分日期有开行记录，所选日期及接驳均待核验。';
-  else if(!plans.length) note='周四暂无收录方案，可切换日期或查询 12306。';
+  else if(plans.some(p=>p.candidateWeekdays)) note='标注“待核验”的方案仅有部分日期记录，请核实当天开行情况及接驳。';
+  else if(!plans.length) note='当日暂无匹配方案，可切换日期或查询 12306。';
   else if(d>m.sampleThrough) note='超出近期查阅范围，以下按星期推算，请核实当日开行情况。';
   $('results').innerHTML=(note?`<aside>${note}</aside>`:'')+
     '<div class="grid">'+plans.map(card).join('')+'</div>';

@@ -23,6 +23,7 @@ function phasesOf(plan){
 function timetable(plan,phases){
   const stop=(station,t)=>`<div class="stop"><div><b>${stamp(t).slice(6)}</b><small>${stamp(t).slice(0,5)}</small></div>
     <span></span><strong>${station}</strong></div>`;
+  const hasFares=phases.filter(s=>s.train).every(s=>Number.isFinite(s.fare?.min) && Number.isFinite(s.fare?.max));
   const fare=k=>phases.reduce((sum,s)=>sum+(s.fare?.[k]||0),0);
   return phases.map(s=>s.train?
     `<section class="ride" id="stage${s.index}">${stop(s.from,s.start)}
@@ -30,7 +31,7 @@ function timetable(plan,phases){
         ${s.calls?`<button class="viaBtn" data-index="${s.index}" aria-haspopup="dialog" aria-label="查看途经 ${s.train}">查看途经</button>`:'<small>途经待核</small>'}</div>
       ${stop(s.to,s.end)}</section>`:
     `<div id="stage${s.index}" class="change ${s.tight?'risky':''}"><span>⇄</span> ${s.transferAt}站内换乘 · ${s.waitMinutes} 分钟${s.tight?' · 紧张':''}</div>`
-  ).join('')+`<div class="fine">${plan.validTo?'旧图参考价 ¥'+fare('min')+'–'+fare('max')+'（含动卧）':'购票前请核对每段的乘车日期和席别。'}</div>`;
+  ).join('')+`<div class="fine">${hasFares && date<=data.meta.legacyLastDeparture?'旧图参考价 ¥'+fare('min')+'–'+fare('max')+'（含动卧）':'购票前请核对每段的乘车日期和席别。'}</div>`;
 }
 
 // Convert clock times to minutes relative to the itinerary's departure day.
@@ -248,7 +249,7 @@ wide.addEventListener('change',()=>{
 
 function showJourney(plan){
   const phases=phasesOf(plan);
-  const qualifier=plan.validTo?' · 历史':plan.candidateWeekdays?' · 待核验':date>data.meta.sampleThrough?' · 推算':'';
+  const qualifier=date<=data.meta.legacyLastDeparture?' · 历史':plan.candidateWeekdays?' · 待核验':date>data.meta.sampleThrough?' · 推算':'';
   $('routeTitle').textContent=plan.depart.station+' → '+plan.arrive.station;
   $('routeMeta').textContent=short(date)+' 出发 · '+duration(phases.at(-1).end-phases[0].start)+' · '+(phases.length-1)/2+' 次换乘'+qualifier;
   $('schedule').innerHTML=timetable(plan,phases);

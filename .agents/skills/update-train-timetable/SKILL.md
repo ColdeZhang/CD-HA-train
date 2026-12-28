@@ -1,9 +1,11 @@
 ---
 name: update-train-timetable
-description: 在 ColdeZhang/CD-HA-train 核对或更新成都东与海安往返夜间动卧方案、铁路调图、车次更名、开行日、换乘和全程停站数据，并验证页面、行程播放和发布结果。用户提到查新图、时刻变化或途经站错误时使用。
+description: 仅核对或更新 ColdeZhang/CD-HA-train 已收录的成都东与海安往返夜间动卧方案、铁路调图、车次更名、开行日、换乘和全程停站数据，并验证页面、行程播放和发布结果。用户提到查新图、时刻变化或途经站错误时使用。
 ---
 
 # 维护成都东 ↔ 海安夜间动卧时刻表
+
+只处理已收录方案及其调图后的对应服务。若要发现新的车次组合、换乘站或替代路线，转到 [发现新方案](../discover-train-plans/SKILL.md)。
 
 从仓库根目录执行命令。先读 README、两个 data/*.json 文件和 git status。确认任务覆盖的方向、首段出发日期和变更范围。保留未涉及的用户修改。目标是让旅客在一趟夜间动卧上连续过夜，再用同站接驳到达目的地。
 
@@ -32,7 +34,7 @@ description: 在 ColdeZhang/CD-HA-train 核对或更新成都东与海安往返�
 - **data/train-plans.json** 复制相同方向和换乘次数的方案，赋予唯一 id。首尾 depart/arrive 与 segments 一致。乘车段填写 train、from、to、depart、arrive、departDayOffset、arriveDayOffset、sleeper。夹在乘车段中间的换乘对象填写 transferAt、waitMinutes 和可选 tight。日期偏移均相对 D。只给过夜动卧标记 sleeper。
 - validFrom 和 validTo 均包含当天，按 D 过滤。新图另建记录，旧图截止到最后确认可行的出发日。单独验证调图前一晚，全程未核实的过渡日留空。weekdays 和 candidateWeekdays 二选一，1 为周一，7 为周日。开行规律证据不足时只能列候选，单日特例可用相同起止日期限定。避免新旧方案同日重复。
 - meta.version 用本次更新日期，sampleThrough 填可支持的采样截止日。调图时核对 legacyLastDeparture、newTimetableFrom 和 notice 的来源及标题。保留真实的历史价格信息，丢弃无依据的新票价。
-- **assets/app.js** 中 render、init 有过渡日、星期及公告文案，周条提示目前取首条方案。变更星期或混合正式与候选时同步调整。**assets/journey.js** 中 showJourney 以 validTo 判断历史、timetable 对历史票价求和。新增有限有效期的现行方案或把无票价方案转历史时同步调整判断，缺价时不显示虚假的零元。全程表不符时 attachStops 会隐藏“查看途经”。
+- **assets/app.js** 中 render、init 有过渡日、星期及公告文案，周条汇总方案数量，卡片按各自状态标注待核验。变更星期时同步调整说明。**assets/journey.js** 中 showJourney 按 legacyLastDeparture 判断历史，timetable 仅在历史方案各段均有价格时显示合计。全程表不符时 attachStops 会隐藏“查看途经”。
 - **assets/route-map.js** 的 layoutFor 维护不等比例站点位置、标签和车次标注。新增站点检查 points，新增换乘站检查 labels、车次 codes 及顺序。新增超过两次换乘、非次日抵达等结构时先扩展前端与检查脚本。时刻表、地图和实时推算共用同一份行程阶段与播放器。
 
 ## 验证和发布

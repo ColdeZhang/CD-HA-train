@@ -11,7 +11,12 @@
 
 ## 更新车次
 
-先读 [时刻表维护技能](.agents/skills/update-train-timetable/SKILL.md)。内含查询来源、跨日核对、调图交接和发布检查。提交前在仓库根目录运行：
+| 任务 | 仓库技能 | 配套工具 |
+| --- | --- | --- |
+| 更新已收录车次、开行日、调图对应关系和换乘 | [维护现有方案](.agents/skills/update-train-timetable/SKILL.md) | [校验时刻与换乘](.agents/skills/update-train-timetable/scripts/validate.py) |
+| 检索其他动卧和接驳、寻找新换乘站、补充方案 | [发现并新增方案](.agents/skills/discover-train-plans/SKILL.md) | [生成单日草案并检查重复](.agents/skills/discover-train-plans/scripts/draft.py) |
+
+两项都做时，先维护现有数据，再查找增量。提交前在仓库根目录运行：
 
 ```sh
 python3 .agents/skills/update-train-timetable/scripts/validate.py
