@@ -26,15 +26,9 @@
 
 ## 本地查看
 
-浏览器直接打开 HTML 时，部分浏览器会禁止 `fetch()` 本地 JSON。建议在仓库根目录运行任意静态 HTTP 服务，例如：
+GitHub Pages 发布时通过 Jekyll 的 include_relative 将样式、脚本与时刻表编入同一份首页。直接访问 https://cd-ha.lunadeer.cn/ 即可，无需版本参数。更新后如仍见旧页面，请检查该子域名的首页节点缓存与浏览器缓存策略。
 
-```bash
-python3 -m http.server 8000
-```
-
-然后访问 `http://localhost:8000/`。
-
-
+本地预览可在仓库根目录执行 `python3 preview.py`，再访问 http://localhost:8000/ 。
 ## 行程详情
 
 视口宽度达到 900px 时，时刻表和地图同时展示。窄屏可切换模式。每段的“查看途经”打开全车停站表，并突出上车到下车区间。若全程表与方案起止时间不匹配，则降级为仅展示该段起止站。

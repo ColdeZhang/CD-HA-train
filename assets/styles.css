@@ -160,8 +160,8 @@ button:focus-visible,input:focus-visible{outline:3px solid #28b29d;outline-offse
 .passed{stroke:#6bf5ce;filter:drop-shadow(0 0 3px #4fffc1aa)}
 .point{fill:#081214;stroke:#aac8c5;stroke-width:2.5}
 .reached{stroke:#6bf5ce;fill:#13755e}
-#traveller.waiting circle:last-child{fill:#ffbb61}
-#traveller.waiting circle:first-child{fill:#ffbb6155}
+#traveller .countdown,#traveller.waiting .moving{display:none}
+#traveller.waiting .countdown{display:inline}
 .player{padding:15px 24px 20px;border-top:1px solid #203033}
 #stage{color:#79ebcc;font-size:19px}
 #stage.waiting{color:#ffc277}
@@ -208,13 +208,9 @@ button:focus-visible,input:focus-visible{outline:3px solid #28b29d;outline-offse
   #dismiss:hover,#speed:hover{background:#2c3f45}
   #pane{display:contents}
   #schedule{grid-area:2/1;display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain;padding:12px 18px;gap:6px}
-  .ride,.change{transition:background-color .35s,box-shadow .35s}
   .ride{border-radius:14px;padding:9px 10px}
-  .ride.current{background:#e7f7f2;box-shadow:inset 3px 0 #12987f}
-  .ride.current .stop span{background:#128871;box-shadow:0 0 0 4px #bce9dd}
   .change{margin:0;background:#f0f5f6;color:#526874}
   .change.risky{background:#fff1dd;color:#904306}
-  .change.current{color:#8d4600;background:#fff0cc;box-shadow:inset 3px 0 #e59529}
   .fine{margin-top:auto;padding-top:6px}
   #atlas{grid-area:1/2/3/3;display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain;background:#050809;color:#f2f8fa;--ink:#f2f8fa;--surface:#182528;--sub:#a5b8bf}
   .atlasHead{position:sticky;top:0;z-index:1;background:#050809;display:flex;align-items:center;gap:9px;min-height:66px;padding:0 28px;color:#d5e4e5;font-size:16px;font-weight:600}
@@ -262,8 +258,6 @@ button:focus-visible,input:focus-visible{outline:3px solid #28b29d;outline-offse
 #live[aria-pressed=true]{background:#08766e;color:white}
 #liveSummary{font-size:13px;color:#08675d;background:#e5f8f2;border-radius:8px;padding:7px 10px;margin-top:9px}
 .dark #liveSummary{background:#103631;color:#adf4e1}
-.following .ride.current{background:#e7f7f2;box-shadow:inset 3px 0 #12987f}
-.following .change.current{color:#8d4600;background:#fff0cc}
 .onboard{display:flex;align-items:center;justify-content:space-between;gap:4px;padding-block:6px;flex-wrap:wrap}
 .onboard>div{display:flex;flex-wrap:wrap;align-items:center;column-gap:4px}
 .onboard small{margin:0;font-size:12px}
@@ -278,7 +272,6 @@ button:focus-visible,input:focus-visible{outline:3px solid #28b29d;outline-offse
   .onboard{padding-block:4px}
   .viaBtn{min-height:40px}
   .ride.current{border-radius:8px}
-  .following .ride.current{box-shadow:none}
 }
 @media(max-width:360px){
   #routeTitle{font-size:18px}
@@ -317,3 +310,13 @@ button:focus-visible,input:focus-visible{outline:3px solid #28b29d;outline-offse
   .call span{display:inline-block;padding:1px 3px;margin-left:3px}
   #trainTitle{font-size:17px}
 }
+
+/* The fill follows elapsed phase time, including when paused or seeking. */
+.ride,.change{transition:background-color .2s}
+.ride.current{--elapsed:#c2ecdf;background-color:#e7f7f2}
+.ride.current .stop span{background:#128871;box-shadow:0 0 0 4px #bce9dd}
+.change.current{--elapsed:#ffda91;color:#813f00;background-color:#fff0cc}
+#schedule .current{
+  background-image:linear-gradient(to right,var(--elapsed) var(--progress,0%),transparent var(--progress,0%));
+}
+@media(min-width:541px) and (max-width:899px){.ride.current{border-radius:12px}}

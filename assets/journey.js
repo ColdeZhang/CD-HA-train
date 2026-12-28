@@ -100,10 +100,10 @@ function createPlayer(phases){
   let position=0,rate=1,frame=0,previous=0,active=-1,following=false;
   $('speed').textContent='1×';
   function highlight(step,s,done){
-    if(active>=0 && active<phases.length) $('stage'+active).classList.remove('current');
+    if(active>=0) $('stage'+Math.min(active,last.index)).classList.remove('current');
     active=step;
     const row=$('stage'+s.index);
-    row.classList.toggle('current',!done);
+    row.classList.add('current');
     if(dialog.open && (wide.matches || (following && !$('schedule').hidden))){
       const list=$(wide.matches?'schedule':'pane');
       const bounds=row.getBoundingClientRect(), area=list.getBoundingClientRect();
@@ -126,9 +126,10 @@ function createPlayer(phases){
     const current=realMinute??(s.start+fraction*(s.end-s.start));
     const step=done?phases.length:s.index;
     if(step!==active) highlight(step,s,done);
+    $('stage'+s.index).style.setProperty('--progress',fraction*100+'%');
     const clock=stamp(Math.floor(current)),point=locate(s,current);
     const info=done?'行程结束 · 全程 '+duration(last.end-first.start):
-      s.train?point.info:`换乘 ${s.waitMinutes} 分钟 · ${phases[s.index+1].train} ${phases[s.index+1].depart} 发`;
+      s.train?point.info:`剩余 ${Math.ceil(s.end-current)} 分钟 · ${phases[s.index+1].train} ${phases[s.index+1].depart} 发`;
     if($('status').textContent!==info) $('status').textContent=info;
     if($('clock').textContent!==clock) $('clock').textContent=clock;
     if(following){
@@ -142,6 +143,8 @@ function createPlayer(phases){
       $('leg'+s.index).setAttribute('stroke-dashoffset',1-point.distance/s.path.at(-1).distance);
       $('traveller').setAttribute('transform',`translate(${point.x} ${point.y})`);
     }else{
+      // Erase the filled disc clockwise from twelve o'clock as time elapses.
+      $('remainingPie').setAttribute('stroke-dashoffset',-fraction);
       const pt=$('point'+(s.index+1)/2);
       $('traveller').setAttribute('transform',`translate(${pt.getAttribute('cx')} ${pt.getAttribute('cy')})`);
     }

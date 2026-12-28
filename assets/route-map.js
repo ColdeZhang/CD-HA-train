@@ -87,7 +87,15 @@ function drawRoute(phases){
     <g id="world">${lines.join('')}${dots.join('')}
       <g class="overview">${annotations.join('')}</g>
       <g class="detailPins">${via.join('')}</g>
-      <g id="traveller"><g class="pin"><circle r="12" fill="#61ffe344"/><circle r="5.5" fill="#65f4cf" stroke="white" stroke-width="2"/></g></g>
+      <g id="traveller"><g class="pin">
+        <g class="moving"><circle r="12" fill="#61ffe344"/><circle r="5.5" fill="#65f4cf" stroke="white" stroke-width="2"/></g>
+        <g class="countdown">
+          <circle r="14" fill="#ffb64c33"/>
+          <circle r="10.5" fill="#392d1c" stroke="#ffe3a6" stroke-width="1.4"/>
+          <circle id="remainingPie" r="4.6" fill="none" stroke="#ffbd50" stroke-width="9.2"
+            transform="rotate(-90)" pathLength="1" stroke-dasharray="1 1"/>
+        </g>
+      </g></g>
     </g>
   </svg>`;
 }

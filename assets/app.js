@@ -66,12 +66,9 @@ function render(d) {
 }
 
 async function init(){
-  async function read(name){
-    const response=await fetch('data/'+name+'.json?v=1228s1',{cache:'no-cache'});
-    if(!response.ok) throw Error(response.status);
-    return response.json();
-  }
-  const [plans,trains]=await Promise.all([read('train-plans'),read('train-stops').catch(()=>({}))]);
+  // GitHub Pages embeds the two datasets in the same document as the UI.
+  const plans=JSON.parse($('train-plans').textContent);
+  const trains=JSON.parse($('train-stops').textContent);
   data={...plans,trains};
   const m=data.meta;
   $('notes').innerHTML=`更新于 ${m.version}。12 月 28 日起采用新图。周一至周三按近期时刻表整理，周五至周日仅列候选。周四未收录。日期下方为筛选后的路线数，不表示余票。

@@ -1,3 +1,6 @@
+---
+layout: null
+---
 <!doctype html>
 <html lang="zh-CN">
 <head>
@@ -5,10 +8,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#112c43">
 <title>成都 ↔ 海安 · 夜间动卧时刻表</title>
-<link rel="stylesheet" href="assets/styles.css?v=1228s2">
-<script defer src="assets/app.js?v=1228s2"></script>
-<script defer src="assets/route-map.js?v=1228s2"></script>
-<script defer src="assets/journey.js?v=1228s2"></script>
+<style>
+{% include_relative assets/styles.css %}
+</style>
 </head>
 <body>
 <header><div class="wrap hero">
@@ -94,4 +96,11 @@
     <div id="callSource"></div>
   </div>
 </dialog>
+<script type="application/json" id="train-plans">{% include_relative data/train-plans.json %}</script>
+<script type="application/json" id="train-stops">{% include_relative data/train-stops.json %}</script>
+<script>
+{% include_relative assets/app.js %}
+{% include_relative assets/route-map.js %}
+{% include_relative assets/journey.js %}
+</script>
 </body></html>
