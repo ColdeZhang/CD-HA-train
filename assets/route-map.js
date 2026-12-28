@@ -28,14 +28,12 @@ function layoutFor(rides){
 
 function pathStops(s,points){
   const stops=s.portion;
-  let distance=0;
+  let distance=0,previous;
   return stops.map(({name,arr,dep},i)=>{
     const ratio=i/(stops.length-1);
     const [x,y]=points[name]||points[s.from].map((v,j)=>v+(points[s.to][j]-v)*ratio);
-    if(i){
-      const [a,b]=points[stops[i-1].name]||[x,y];
-      distance+=Math.hypot(x-a,y-b);
-    }
+    if(previous) distance+=Math.hypot(x-previous.x,y-previous.y);
+    previous={x,y};
     return {name,arr,dep,x,y,distance};
   });
 }
@@ -69,15 +67,12 @@ function drawRoute(phases){
     const d='M'+s.path.map(p=>p.x+','+p.y).join(' L');
     lines.push(`<path d="${d}" class="track"/><path d="${d}" class="passed" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" id="leg${s.index}"/>`);
     annotations.push(text(...s.codePoint,s.train,'service'));
-    s.path.slice(1,-1).forEach((p,i)=>{
-      const a=s.path[i],b=s.path[i+2];
-      const vertical=Math.abs(b.y-a.y)>Math.abs(b.x-a.x);
-      const dx=vertical?(i%2?-7:7):0,dy=vertical?3:(i%2?17:-9);
-      const anchor=dx<0?'end':dx>0?'start':'middle';
+    s.path.slice(1,-1).forEach(p=>{
       via.push(`<g transform="translate(${p.x} ${p.y})"><g class="pin">
         <circle r="3.2" fill="#99c1c1" stroke="#031110" stroke-width="1"/>
-        ${text(dx,dy,p.name,'viaName',anchor)}
-        ${text(dx,dy+12,stamp(p.arr).slice(6),'viaTime',anchor)}
+        <g data-label="${p.name}" data-x="${p.x}" data-y="${p.y}">
+          ${text(0,0,p.name,'viaName')}${text(0,12,stamp(p.arr).slice(6),'viaTime')}
+        </g>
       </g></g>`);
     });
   });
@@ -86,7 +81,7 @@ function drawRoute(phases){
     const times=rides.flatMap(s=>s.to===n?[s.arrive]:s.from===n?[s.depart]:[]);
     annotations.push(text(tx,ty,n,'town',anchor),text(tx,ty+18,times.join(' / '),'when',anchor));
     return `<circle cx="${x}" cy="${y}" r="5" class="point" id="point${i}"/>
-      <g class="detailPins" transform="translate(${x} ${y})"><g class="pin">${text(0,-12,n,'town')}</g></g>`;
+      <g class="detailPins" transform="translate(${x} ${y})"><g class="pin"><g data-label="${n}" data-x="${x}" data-y="${y}">${text(0,0,n,'town')}</g></g></g>`;
   });
   return `<svg id="routeSvg" viewBox="0 0 360 300" role="img" aria-label="${names.join(' 至 ')} 站点示意图">
     <g id="world">${lines.join('')}${dots.join('')}
@@ -97,6 +92,38 @@ function drawRoute(phases){
   </svg>`;
 }
 
+// Work in SVG viewport units, after zoom. Reserve the toolbar and each
+// station marker before placing names. Key stations have first choice.
+function placeLabels(svg,scale,x,y){
+  const matrix=svg.getScreenCTM();
+  if(!matrix?.a) return;
+  const rect=svg.getBoundingClientRect();
+  const left=(rect.left-matrix.e)/matrix.a, right=left+rect.width/matrix.a;
+  const top=(rect.top-matrix.f)/matrix.d, bottom=top+rect.height/matrix.d;
+  const pins=[...svg.querySelectorAll('[data-label]')].map(node=>({
+    node,px:x+Number(node.dataset.x)*scale,py:y+Number(node.dataset.y)*scale
+  }));
+  const used=[[left,top,left+146/matrix.a,top+52/matrix.d]];
+  for(const {px,py} of pins) used.push([px-6,py-6,px+6,py+6]);
+  for(const {node,px,py} of pins){
+    node.style.visibility='hidden';
+    if(px<left || px>right || py<top || py>bottom) continue;
+    const w=Math.max(39,node.dataset.label.length*14+6);
+    const h=scale>=3.5&&node.children.length>1?31:19;
+    for(const [dx,dy] of [[0,-1],[0,1],[-1,0],[1,0],[-1,-1],[1,1],[-1,1],[1,-1]]){
+      const cx=px+dx*(9+w/2),cy=py+dy*(9+h/2);
+      const l=cx-w/2,t=cy-h/2,r=l+w,b=t+h;
+      if(l<left+1 || r>right-1 || t<top+1 || b>bottom-1) continue;
+      if(used.some(([a,b0,c,d])=>l<c && r>a && t<d && b>b0)) continue;
+      used.push([l,t,r,b]);
+      node.setAttribute('transform',`translate(${cx-px} ${t+14-py})`);
+      node.style.visibility='visible';
+      break;
+    }
+  }
+}
+
+let mapObserver;
 function setupZoom(){
   const svg=$('routeSvg'),world=$('world'),box=$('drawing');
   let scale=1,x=0,y=0;
@@ -110,6 +137,7 @@ function setupZoom(){
     svg.style.setProperty('--radius',5/scale+'px');
     svg.classList.toggle('zoomed',scale>1.25);
     svg.classList.toggle('near',scale>=3.5);
+    if(scale>1.25) placeLabels(svg,scale,x,y);
     $('minus').disabled=scale===1;
     $('plus').disabled=scale===6;
     box.style.touchAction=scale===1?'pan-y':'none';
@@ -129,8 +157,8 @@ function setupZoom(){
     return b?{center:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},span:Math.hypot(a.x-b.x,a.y-b.y)}:
       {center:a,span:0};
   }
-  $('plus').onclick=()=>zoom(1.65);
-  $('minus').onclick=()=>zoom(1/1.65);
+  $('plus').onclick=()=>zoom(1.42,{x:184,y:183});
+  $('minus').onclick=()=>zoom(1/1.42);
   $('fit').onclick=()=>zoom(0);
   box.onwheel=e=>{
     e.preventDefault();
@@ -153,9 +181,12 @@ function setupZoom(){
   box.onkeydown=e=>{
     const move={ArrowUp:[0,32],ArrowDown:[0,-32],ArrowRight:[-32,0],ArrowLeft:[32,0]}[e.key];
     if(move){x+=move[0];y+=move[1];update()}
-    else if(['+','=','-','0'].includes(e.key)) zoom(e.key==='0'?0:e.key==='-'?1/1.65:1.65);
+    else if(['+','=','-','0'].includes(e.key)) zoom(e.key==='0'?0:e.key==='-'?1/1.42:1.42);
     else return;
     e.preventDefault();
   };
+  mapObserver?.disconnect();
+  mapObserver=new ResizeObserver(()=>{if(scale>1.25) placeLabels(svg,scale,x,y)});
+  mapObserver.observe(svg);
   update();
 }

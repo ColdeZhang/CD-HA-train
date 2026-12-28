@@ -270,6 +270,7 @@ function showJourney(plan){
 function dismiss(){
   if(!dialog.open || dialog.classList.contains('leaving')) return;
   player.destroy();
+  mapObserver.disconnect();
   dialog.classList.add('leaving');
   function finish(){
     dialog.close();
