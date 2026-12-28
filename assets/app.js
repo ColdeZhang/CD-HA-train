@@ -25,9 +25,8 @@ function card(p) {
   const waits=segments.filter(s=>s.transferAt);
   const elapsed=1440*b.dayOffset+hm(b.time)-hm(a.time);
   const legDate=n=>short(add(date,n));
-  const fare=k=>trains.reduce((sum,s)=>sum+s.fare[k],0);
-  return `<details class="trip">
-    <summary>
+
+  return `<button class="trip" data-plan="${p.id}" aria-haspopup="dialog">
       <div class="row"><strong>经 ${waits.map(s=>s.transferAt).join('、')}</strong>
       <small>${waits.length} 次换乘</small></div>
       <div class="times">
@@ -36,16 +35,8 @@ function card(p) {
         <div><b>${b.time}</b>${b.station}</div>
       </div>
       <div class="codes">${trains.map(s=>s.train).join('　→　')}</div>
-      <div class="row tags">${waits.map(s=>`<span class="${s.tight?'warn':''}">${s.transferAt} ${s.waitMinutes} 分${s.tight?' · 紧张':''}</span>`).join('')}<em></em></div>
-    </summary>
-    <div class="legs">${segments.map(s=>s.train?
-      `<div class="leg"><strong>${s.train}</strong> <small>${s.sleeper?'夜间动卧':'接驳'}</small>
-      <div>${legDate(s.departDayOffset)} ${s.depart}　${s.from}</div>
-      <div>${legDate(s.arriveDayOffset)} ${s.arrive}　${s.to}</div></div>`:
-      `<div class="wait ${s.tight?'warn':''}">${s.transferAt}站内换乘 · ${s.waitMinutes} 分钟${s.tight?'，晚点易误车':''}</div>`).join('')}
-      ${p.validTo?`旧图参考价 ¥${fare('min')}–${fare('max')}（含动卧）`: '购票时请逐段核对日期与动卧席别。'}
-    </div>
-  </details>`;
+      <div class="row tags">${waits.map(s=>`<span class="${s.tight?'warn':''}">${s.transferAt} ${s.waitMinutes} 分${s.tight?' · 紧张':''}</span>`).join('')}<em>详情 ›</em></div>
+  </button>`;
 }
 
 function render(d) {
