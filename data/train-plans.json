@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "成都 ↔ 海安 夜间动卧方案",
-    "version": "2026-12-14",
+    "version": "2026-12-28",
     "timezone": "Asia/Shanghai",
     "notes": [
       "用于长期车次安排速查，不代表实时余票。",
@@ -13,14 +13,12 @@
     "legacyLastDeparture": "2026-12-26",
     "newTimetableFrom": "2026-12-28",
     "notice": {
-      "title": "12月28日全国铁路调图｜新运行图方案待核验",
-      "official": "中国铁路已确认：2026年12月28日零时启用2027年一季度运行图，同步更换第二批动车组车次编号。成都局既有部分动卧整体开行规律由逢周二不开改为逢周四不开，成都东至上海虹桥两对动卧始终时刻微调，并新增成都东至宁波夕发朝至动卧。",
-      "calendar": "下方9套为调图前的参考方案，不能将旧车次与星期直接用于12月28日及以后行程。为避免跨越调图日，旧图日历暂仅展示12月26日及以前出发的方案；12月27日跨夜行程也请单独核验。新旧车次对应、逐车开行日、接驳衔接和票价尚未逐项核实，购票请以12306为准。",
       "sourceLabel": "中国铁路12月9日正式调图公告",
       "sourceUrl": "https://www.xinhuanet.com.cn/fortune/20261209/28ae8113f2f440efb4aa8d5c58dd18ab/c.html",
       "regionalSourceLabel": "成都局12月13日具体调图说明",
       "regionalSourceUrl": "https://sichuan.scol.com.cn/ggxw/202612/83373622.html"
-    }
+    },
+    "sampleThrough": "2027-01-09"
   },
   "plans": [
     {
@@ -78,7 +76,8 @@
             "max": 51
           }
         }
-      ]
+      ],
+      "validTo": "2026-12-26"
     },
     {
       "id": "cd-ha-a2",
@@ -134,7 +133,8 @@
             "max": 106
           }
         }
-      ]
+      ],
+      "validTo": "2026-12-26"
     },
     {
       "id": "cd-ha-b1-fast",
@@ -210,7 +210,8 @@
             "max": 44
           }
         }
-      ]
+      ],
+      "validTo": "2026-12-26"
     },
     {
       "id": "cd-ha-b1-safe",
@@ -285,7 +286,8 @@
             "max": 49
           }
         }
-      ]
+      ],
+      "validTo": "2026-12-26"
     },
     {
       "id": "cd-ha-b2-safe",
@@ -360,7 +362,8 @@
             "max": 49
           }
         }
-      ]
+      ],
+      "validTo": "2026-12-26"
     },
     {
       "id": "ha-cd-c1",
@@ -416,7 +419,8 @@
             "max": 720
           }
         }
-      ]
+      ],
+      "validTo": "2026-12-26"
     },
     {
       "id": "ha-cd-c2",
@@ -472,7 +476,8 @@
             "max": 780
           }
         }
-      ]
+      ],
+      "validTo": "2026-12-26"
     },
     {
       "id": "ha-cd-d1",
@@ -547,7 +552,8 @@
             "max": 1200
           }
         }
-      ]
+      ],
+      "validTo": "2026-12-26"
     },
     {
       "id": "ha-cd-d2",
@@ -622,7 +628,441 @@
             "max": 860
           }
         }
+      ],
+      "validTo": "2026-12-26"
+    },
+    {
+      "id": "cd-ha-a1-2027q1",
+      "direction": "成都-海安",
+      "name": "经盐城 · 1次换乘",
+      "depart": {
+        "station": "成都东",
+        "time": "19:44",
+        "dayOffset": 0
+      },
+      "arrive": {
+        "station": "海安",
+        "time": "07:23",
+        "dayOffset": 1
+      },
+      "segments": [
+        {
+          "train": "K974",
+          "from": "成都东",
+          "to": "盐城",
+          "depart": "19:44",
+          "arrive": "06:16",
+          "departDayOffset": 0,
+          "arriveDayOffset": 1,
+          "sleeper": true
+        },
+        {
+          "transferAt": "盐城",
+          "waitMinutes": 41
+        },
+        {
+          "train": "T7251",
+          "from": "盐城",
+          "to": "海安",
+          "depart": "06:57",
+          "arrive": "07:23",
+          "departDayOffset": 1,
+          "arriveDayOffset": 1,
+          "sleeper": false
+        }
+      ],
+      "validFrom": "2026-12-28",
+      "candidateWeekdays": [
+        5,
+        6,
+        7
       ]
+    },
+    {
+      "id": "cd-ha-a2-2027q1",
+      "direction": "成都-海安",
+      "name": "经淮安东 · 1次换乘",
+      "depart": {
+        "station": "成都东",
+        "time": "19:48",
+        "dayOffset": 0
+      },
+      "arrive": {
+        "station": "海安",
+        "time": "07:23",
+        "dayOffset": 1
+      },
+      "segments": [
+        {
+          "train": "K978",
+          "from": "成都东",
+          "to": "淮安东",
+          "depart": "19:48",
+          "arrive": "06:00",
+          "departDayOffset": 0,
+          "arriveDayOffset": 1,
+          "sleeper": true
+        },
+        {
+          "transferAt": "淮安东",
+          "waitMinutes": 23
+        },
+        {
+          "train": "T7251",
+          "from": "淮安东",
+          "to": "海安",
+          "depart": "06:23",
+          "arrive": "07:23",
+          "departDayOffset": 1,
+          "arriveDayOffset": 1,
+          "sleeper": false
+        }
+      ],
+      "validFrom": "2026-12-28",
+      "candidateWeekdays": [
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "id": "cd-ha-b1-fast-2027q1",
+      "direction": "成都-海安",
+      "name": "经江阴、张家港 · 快速",
+      "weekdays": [
+        1,
+        2,
+        3
+      ],
+      "depart": {
+        "station": "成都东",
+        "time": "18:12",
+        "dayOffset": 0
+      },
+      "arrive": {
+        "station": "海安",
+        "time": "08:53",
+        "dayOffset": 1
+      },
+      "segments": [
+        {
+          "train": "K871",
+          "from": "成都东",
+          "to": "江阴",
+          "depart": "18:12",
+          "arrive": "07:00",
+          "departDayOffset": 0,
+          "arriveDayOffset": 1,
+          "sleeper": true
+        },
+        {
+          "transferAt": "江阴",
+          "waitMinutes": 39
+        },
+        {
+          "train": "T7277",
+          "from": "江阴",
+          "to": "张家港",
+          "depart": "07:39",
+          "arrive": "07:53",
+          "departDayOffset": 1,
+          "arriveDayOffset": 1,
+          "sleeper": false
+        },
+        {
+          "transferAt": "张家港",
+          "waitMinutes": 9,
+          "tight": true
+        },
+        {
+          "train": "K5374",
+          "from": "张家港",
+          "to": "海安",
+          "depart": "08:02",
+          "arrive": "08:53",
+          "departDayOffset": 1,
+          "arriveDayOffset": 1,
+          "sleeper": false
+        }
+      ],
+      "validFrom": "2026-12-28"
+    },
+    {
+      "id": "cd-ha-b1-safe-2027q1",
+      "direction": "成都-海安",
+      "name": "经江阴、张家港 · 稳妥",
+      "weekdays": [
+        1,
+        2,
+        3
+      ],
+      "depart": {
+        "station": "成都东",
+        "time": "18:12",
+        "dayOffset": 0
+      },
+      "arrive": {
+        "station": "海安",
+        "time": "09:03",
+        "dayOffset": 1
+      },
+      "segments": [
+        {
+          "train": "K871",
+          "from": "成都东",
+          "to": "江阴",
+          "depart": "18:12",
+          "arrive": "07:00",
+          "departDayOffset": 0,
+          "arriveDayOffset": 1,
+          "sleeper": true
+        },
+        {
+          "transferAt": "江阴",
+          "waitMinutes": 39
+        },
+        {
+          "train": "T7277",
+          "from": "江阴",
+          "to": "张家港",
+          "depart": "07:39",
+          "arrive": "07:53",
+          "departDayOffset": 1,
+          "arriveDayOffset": 1,
+          "sleeper": false
+        },
+        {
+          "transferAt": "张家港",
+          "waitMinutes": 24
+        },
+        {
+          "train": "K2152",
+          "from": "张家港",
+          "to": "海安",
+          "depart": "08:17",
+          "arrive": "09:03",
+          "departDayOffset": 1,
+          "arriveDayOffset": 1,
+          "sleeper": false
+        }
+      ],
+      "validFrom": "2026-12-28"
+    },
+    {
+      "id": "ha-cd-c1-2027q1",
+      "direction": "海安-成都",
+      "name": "经淮安东 · 1次换乘",
+      "depart": {
+        "station": "海安",
+        "time": "18:54",
+        "dayOffset": 0
+      },
+      "arrive": {
+        "station": "成都东",
+        "time": "08:57",
+        "dayOffset": 1
+      },
+      "segments": [
+        {
+          "train": "T3280",
+          "from": "海安",
+          "to": "淮安东",
+          "depart": "18:54",
+          "arrive": "20:07",
+          "departDayOffset": 0,
+          "arriveDayOffset": 0,
+          "sleeper": false
+        },
+        {
+          "transferAt": "淮安东",
+          "waitMinutes": 39
+        },
+        {
+          "train": "K972",
+          "from": "淮安东",
+          "to": "成都东",
+          "depart": "20:46",
+          "arrive": "08:57",
+          "departDayOffset": 0,
+          "arriveDayOffset": 1,
+          "sleeper": true
+        }
+      ],
+      "validFrom": "2026-12-28",
+      "candidateWeekdays": [
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "id": "ha-cd-c2-2027q1",
+      "direction": "海安-成都",
+      "name": "经盐城 · 1次换乘",
+      "depart": {
+        "station": "海安",
+        "time": "19:18",
+        "dayOffset": 0
+      },
+      "arrive": {
+        "station": "成都东",
+        "time": "09:01",
+        "dayOffset": 1
+      },
+      "segments": [
+        {
+          "train": "K5370",
+          "from": "海安",
+          "to": "盐城",
+          "depart": "19:18",
+          "arrive": "19:53",
+          "departDayOffset": 0,
+          "arriveDayOffset": 0,
+          "sleeper": false
+        },
+        {
+          "transferAt": "盐城",
+          "waitMinutes": 41
+        },
+        {
+          "train": "K976",
+          "from": "盐城",
+          "to": "成都东",
+          "depart": "20:34",
+          "arrive": "09:01",
+          "departDayOffset": 0,
+          "arriveDayOffset": 1,
+          "sleeper": true
+        }
+      ],
+      "validFrom": "2026-12-28",
+      "candidateWeekdays": [
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "id": "ha-cd-d1-2027q1",
+      "direction": "海安-成都",
+      "name": "经张家港、江阴 · D982",
+      "weekdays": [
+        1,
+        2,
+        3
+      ],
+      "depart": {
+        "station": "海安",
+        "time": "17:32",
+        "dayOffset": 0
+      },
+      "arrive": {
+        "station": "成都东",
+        "time": "08:04",
+        "dayOffset": 1
+      },
+      "segments": [
+        {
+          "train": "T3173",
+          "from": "海安",
+          "to": "张家港",
+          "depart": "17:32",
+          "arrive": "18:08",
+          "departDayOffset": 0,
+          "arriveDayOffset": 0,
+          "sleeper": false
+        },
+        {
+          "transferAt": "张家港",
+          "waitMinutes": 27
+        },
+        {
+          "train": "T2422",
+          "from": "张家港",
+          "to": "江阴",
+          "depart": "18:35",
+          "arrive": "18:49",
+          "departDayOffset": 0,
+          "arriveDayOffset": 0,
+          "sleeper": false
+        },
+        {
+          "transferAt": "江阴",
+          "waitMinutes": 37
+        },
+        {
+          "train": "K872",
+          "from": "江阴",
+          "to": "成都东",
+          "depart": "19:26",
+          "arrive": "08:04",
+          "departDayOffset": 0,
+          "arriveDayOffset": 1,
+          "sleeper": true
+        }
+      ],
+      "validFrom": "2026-12-28"
+    },
+    {
+      "id": "ha-cd-d2-2027q1",
+      "direction": "海安-成都",
+      "name": "经张家港、南京南 · D986",
+      "weekdays": [
+        1,
+        2,
+        3
+      ],
+      "depart": {
+        "station": "海安",
+        "time": "17:32",
+        "dayOffset": 0
+      },
+      "arrive": {
+        "station": "成都东",
+        "time": "08:09",
+        "dayOffset": 1
+      },
+      "segments": [
+        {
+          "train": "T3173",
+          "from": "海安",
+          "to": "张家港",
+          "depart": "17:32",
+          "arrive": "18:08",
+          "departDayOffset": 0,
+          "arriveDayOffset": 0,
+          "sleeper": false
+        },
+        {
+          "transferAt": "张家港",
+          "waitMinutes": 27
+        },
+        {
+          "train": "T2422",
+          "from": "张家港",
+          "to": "南京南",
+          "depart": "18:35",
+          "arrive": "19:41",
+          "departDayOffset": 0,
+          "arriveDayOffset": 0,
+          "sleeper": false
+        },
+        {
+          "transferAt": "南京南",
+          "waitMinutes": 55
+        },
+        {
+          "train": "K877",
+          "from": "南京南",
+          "to": "成都东",
+          "depart": "20:36",
+          "arrive": "08:09",
+          "departDayOffset": 0,
+          "arriveDayOffset": 1,
+          "sleeper": true
+        }
+      ],
+      "validFrom": "2026-12-28"
     }
   ]
 }

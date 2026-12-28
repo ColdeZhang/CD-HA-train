@@ -1,49 +1,36 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#f5f7fb">
-  <title>成都 ↔ 海安 夜间动卧方案</title>
-  <link rel="stylesheet" href="./assets/styles.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#112c43">
+<title>成都 ↔ 海安 · 夜间动卧时刻表</title>
+<link rel="stylesheet" href="assets/styles.css?v=1228">
+<script defer src="assets/app.js?v=1228"></script>
 </head>
 <body>
-  <div class="page-shell">
-    <header class="app-header">
-      <div class="brand">
-        <div class="brand-mark" aria-hidden="true"><span></span><i></i><span></span></div>
-        <div>
-          <h1>成都 <span>↔</span> 海安</h1>
-        </div>
-      </div>
-      <div class="header-actions">
-        <label class="switch-control">
-          <input id="hideTight" type="checkbox">
-          <span class="switch-track"><span></span></span>
-          <span>隐藏紧张换乘</span>
-        </label>
-        <button id="todayBtn" class="ghost-button" type="button">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.34-5.66M4 4v5h5"/></svg>
-          回到本周
-        </button>
-      </div>
-    </header>
-
-    <main>
-      <section id="planner" class="planner" aria-live="polite"></section>
-    </main>
-  </div>
-
-  <div id="tripModal" class="modal" aria-hidden="true">
-    <button class="modal-backdrop" type="button" aria-label="关闭详情"></button>
-    <section class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-      <button id="modalClose" class="modal-close" type="button" aria-label="关闭">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
-      </button>
-      <div id="modalContent"></div>
-    </section>
-  </div>
-
-  <script type="module" src="./assets/app.js"></script>
-</body>
-</html>
+<header><div class="wrap hero">
+<div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="6" y="3" width="20" height="22" rx="5"/><path d="M6 15h20M16 4v11M11 25l-4 5m14-5 4 5M11 20h1m8 0h1"/></svg>夜间动卧时刻表</div>
+<h1>成都 <span>↔</span> 海安</h1>
+<svg class="scene" viewBox="0 0 420 130" aria-hidden="true">
+<circle cx="330" cy="53" r="33" fill="#ffe0a4"/>
+<path fill="#28536a" d="M0 110L90 60l43 22 54-34 98 49 73-36 62 31v38H0"/>
+<path fill="#173f55" d="M0 120L128 88l64 22 79-34 58 24 91-29v59H0"/>
+<path stroke="#8ca7ac" d="M0 116h420M0 120h420"/>
+<path fill="#e0eee9" d="M60 115V92h210q19 0 50 17 9 6-8 6Z"/>
+<path stroke="#183e54" stroke-width="6" stroke-dasharray="10 5" d="M70 101h188"/>
+<path fill="#183e54" d="M267 96h18l20 9h-26Z"/>
+<path stroke="#32ad9c" stroke-width="3" d="M60 111h250"/>
+<path stroke="#fff" d="M144 28h6m-3-3v6m100 5h4m-2-2v4m145-10h5m-2-2v4"/>
+</svg></div></header>
+<main class="wrap">
+<section class="controls">
+<div class="tabs"><button id="out" aria-pressed="true">成都东 → 海安</button><button id="back" aria-pressed="false">海安 → 成都东</button></div>
+<div class="bar"><button id="prev" aria-label="上一周">‹</button><input type="date" id="date" aria-label="出发日期"><button id="next" aria-label="下一周">›</button><button id="today">今天</button></div>
+<div id="week" aria-label="本周出发日期"></div>
+</section>
+<div class="bar heading"><h2 id="title">读取时刻表…</h2><label><input type="checkbox" id="safe">隐藏紧张换乘</label></div>
+<div id="results" aria-live="polite"></div>
+<footer>北京时间 · 时刻表仅供参考，开行、席别和票价以 <a href="https://www.12306.cn/" target="_blank" rel="noopener">铁路 12306 ↗</a> 为准。
+<details><summary>运行图与数据说明</summary><div id="notes"></div></details></footer>
+</main></body></html>

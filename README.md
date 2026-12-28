@@ -5,7 +5,7 @@
 ## 目录
 
 - `index.html`：页面入口
-- `assets/app.js`：时间轴渲染与交互
+- `assets/app.js`：按出发日筛选、行程卡片渲染与交互
 - `assets/styles.css`：样式
 - `data/train-plans.json`：全部车次、换乘、开行星期数据
 
@@ -14,6 +14,9 @@
 正常情况下只修改 `data/train-plans.json` 即可，无需改前端。
 
 每个方案包含：
+- validFrom / validTo 包含当天，按北京时间的首段出发日判断。2026-12-27 为过渡日，暂不排车。
+- candidateWeekdays 仅用于待核验方案，与 weekdays 二选一。meta.sampleThrough 之后提示按星期推算。
+- 旧图参考票价仅供回看。新图不沿用旧价。更新时同步检查首末时刻、换乘站、跨日偏移和换乘间隔。
 - `weekdays`：1=周一 ... 7=周日
 - `depart/arrive`：总行程首末站与时间
 - `segments`：列车区段和站内换乘区段
@@ -30,3 +33,4 @@ python3 -m http.server 8000
 ```
 
 然后访问 `http://localhost:8000/`。
+
