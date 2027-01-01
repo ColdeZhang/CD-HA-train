@@ -1,38 +1,11 @@
 {
   "meta": {
     "title": "成都 ↔ 海安 夜间动卧方案",
-    "version": "2026-12-28",
+    "version": "2027-01-01",
     "timezone": "Asia/Shanghai",
     "source": "https://kyfw.12306.cn/otn/leftTicket/init"
   },
   "calendar": {
-    "2026-12-28": [
-      "cd-ha-b1-fast-2027q1",
-      "cd-ha-b1-safe-2027q1",
-      "ha-cd-d1-2027q1",
-      "ha-cd-d2-2027q1",
-      "k857-k2160"
-    ],
-    "2026-12-29": [
-      "cd-ha-b1-fast-2027q1",
-      "cd-ha-b1-safe-2027q1",
-      "ha-cd-d1-2027q1",
-      "ha-cd-d2-2027q1",
-      "k857-k2160"
-    ],
-    "2026-12-30": [
-      "cd-ha-b1-fast-2027q1",
-      "cd-ha-b1-safe-2027q1",
-      "ha-cd-d1-2027q1",
-      "ha-cd-d2-2027q1"
-    ],
-    "2026-12-31": [
-      "cd-ha-a1-2027q1",
-      "cd-ha-a2-2027q1",
-      "ha-cd-c2-2027q1",
-      "k956-k2160",
-      "k5370-k972"
-    ],
     "2027-01-01": [
       "cd-ha-a1-2027q1",
       "cd-ha-a2-2027q1",
@@ -40,7 +13,11 @@
       "ha-cd-c2-2027q1",
       "k956-k2160",
       "k5370-k972",
-      "t3280-k976"
+      "t3280-k976",
+      "k974-k2160",
+      "k978-g1258",
+      "t3295-k972",
+      "t3295-k976"
     ],
     "2027-01-02": [
       "cd-ha-a1-2027q1",
@@ -49,7 +26,11 @@
       "ha-cd-c2-2027q1",
       "k956-k2160",
       "k5370-k972",
-      "t3280-k976"
+      "t3280-k976",
+      "k974-k2160",
+      "k978-g1258",
+      "t3295-k972",
+      "t3295-k976"
     ],
     "2027-01-03": [
       "cd-ha-a1-2027q1",
@@ -58,27 +39,48 @@
       "ha-cd-c2-2027q1",
       "k956-k2160",
       "k5370-k972",
-      "t3280-k976"
+      "t3280-k976",
+      "k974-k2160",
+      "k978-g1258",
+      "t3295-k972",
+      "t3295-k976"
     ],
     "2027-01-04": [
       "cd-ha-b1-fast-2027q1",
       "cd-ha-b1-safe-2027q1",
       "ha-cd-d1-2027q1",
       "ha-cd-d2-2027q1",
-      "k857-k2160"
+      "k857-k2160",
+      "k871-k2160",
+      "k875-g1258",
+      "t7141-g7514-k872",
+      "t7141-g7514-k877",
+      "t1531-g7514-k877",
+      "t3295-k872",
+      "t3295-k876"
     ],
     "2027-01-05": [
       "cd-ha-b1-fast-2027q1",
       "cd-ha-b1-safe-2027q1",
-      "ha-cd-d1-2027q1",
-      "ha-cd-d2-2027q1",
-      "k857-k2160"
+      "k857-k2160",
+      "k871-k2160",
+      "k875-g1258",
+      "t7141-g7514-k872",
+      "t7141-g7514-k877",
+      "t1531-g7514-k877",
+      "t3295-k872",
+      "t3295-k876"
     ],
     "2027-01-06": [
       "cd-ha-b1-fast-2027q1",
       "cd-ha-b1-safe-2027q1",
-      "ha-cd-d1-2027q1",
-      "ha-cd-d2-2027q1"
+      "k871-k2160",
+      "k875-g1258",
+      "t7141-g7514-k872",
+      "t7141-g7514-k877",
+      "t1531-g7514-k877",
+      "t3295-k872",
+      "t3295-k876"
     ],
     "2027-01-07": [],
     "2027-01-08": [
@@ -86,8 +88,13 @@
       "cd-ha-a2-2027q1",
       "ha-cd-c1-2027q1",
       "ha-cd-c2-2027q1",
+      "k956-k2160",
       "k5370-k972",
-      "t3280-k976"
+      "t3280-k976",
+      "k974-k2160",
+      "k978-g1258",
+      "t3295-k972",
+      "t3295-k976"
     ],
     "2027-01-09": [
       "cd-ha-a1-2027q1",
@@ -95,16 +102,54 @@
       "ha-cd-c1-2027q1",
       "ha-cd-c2-2027q1",
       "k5370-k972",
-      "t3280-k976"
+      "t3280-k976",
+      "k974-k2160",
+      "k978-g1258",
+      "t3295-k972",
+      "t3295-k976"
     ],
     "2027-01-10": [
       "cd-ha-a1-2027q1",
       "cd-ha-a2-2027q1",
       "ha-cd-c1-2027q1",
       "ha-cd-c2-2027q1",
+      "k956-k2160",
       "k5370-k972",
-      "t3280-k976"
-    ]
+      "t3280-k976",
+      "k974-k2160",
+      "k978-g1258",
+      "t3295-k972",
+      "t3295-k976"
+    ],
+    "2027-01-11": [
+      "cd-ha-b1-fast-2027q1",
+      "cd-ha-b1-safe-2027q1",
+      "k871-k2160",
+      "k875-g1258",
+      "t7141-g7514-k872",
+      "t7141-g7514-k877",
+      "t1531-g7514-k877",
+      "t3295-k872",
+      "t3295-k876"
+    ],
+    "2027-01-12": [
+      "cd-ha-b1-fast-2027q1",
+      "cd-ha-b1-safe-2027q1",
+      "k857-k2160",
+      "k871-k2160",
+      "k875-g1258",
+      "t3295-k872",
+      "t3295-k876"
+    ],
+    "2027-01-13": [
+      "cd-ha-b1-fast-2027q1",
+      "cd-ha-b1-safe-2027q1",
+      "k871-k2160",
+      "k875-g1258",
+      "t3295-k872",
+      "t3295-k876"
+    ],
+    "2027-01-14": []
   },
   "plans": [
     {
@@ -385,7 +430,7 @@
     {
       "id": "ha-cd-d1-2027q1",
       "direction": "海安-成都",
-      "name": "经张家港、江阴 · D982",
+      "name": "经张家港、江阴 · K872",
       "depart": {
         "station": "海安",
         "time": "17:32",
@@ -440,7 +485,7 @@
     {
       "id": "ha-cd-d2-2027q1",
       "direction": "海安-成都",
-      "name": "经张家港、南京南 · D986",
+      "name": "经张家港、南京南 · K877",
       "depart": {
         "station": "海安",
         "time": "17:32",
@@ -653,6 +698,502 @@
           "from": "盐城",
           "to": "成都东",
           "depart": "20:34",
+          "arrive": "09:01",
+          "departDayOffset": 0,
+          "arriveDayOffset": 1,
+          "sleeper": true
+        }
+      ]
+    },
+    {
+      "id": "k871-k2160",
+      "direction": "成都-海安",
+      "name": "经上海虹桥 · 1次换乘",
+      "depart": {
+        "station": "成都东",
+        "time": "18:12",
+        "dayOffset": 0
+      },
+      "arrive": {
+        "station": "海安",
+        "time": "10:28",
+        "dayOffset": 1
+      },
+      "segments": [
+        {
+          "train": "K871",
+          "from": "成都东",
+          "to": "上海虹桥",
+          "depart": "18:12",
+          "arrive": "08:04",
+          "departDayOffset": 0,
+          "arriveDayOffset": 1,
+          "sleeper": true
+        },
+        {
+          "transferAt": "上海虹桥",
+          "waitMinutes": 60
+        },
+        {
+          "train": "K2160",
+          "from": "上海虹桥",
+          "to": "海安",
+          "depart": "09:04",
+          "arrive": "10:28",
+          "departDayOffset": 1,
+          "arriveDayOffset": 1,
+          "sleeper": false
+        }
+      ]
+    },
+    {
+      "id": "k974-k2160",
+      "direction": "成都-海安",
+      "name": "经上海虹桥 · 1次换乘",
+      "depart": {
+        "station": "成都东",
+        "time": "19:44",
+        "dayOffset": 0
+      },
+      "arrive": {
+        "station": "海安",
+        "time": "10:28",
+        "dayOffset": 1
+      },
+      "segments": [
+        {
+          "train": "K974",
+          "from": "成都东",
+          "to": "上海虹桥",
+          "depart": "19:44",
+          "arrive": "08:04",
+          "departDayOffset": 0,
+          "arriveDayOffset": 1,
+          "sleeper": true
+        },
+        {
+          "transferAt": "上海虹桥",
+          "waitMinutes": 60
+        },
+        {
+          "train": "K2160",
+          "from": "上海虹桥",
+          "to": "海安",
+          "depart": "09:04",
+          "arrive": "10:28",
+          "departDayOffset": 1,
+          "arriveDayOffset": 1,
+          "sleeper": false
+        }
+      ]
+    },
+    {
+      "id": "k875-g1258",
+      "direction": "成都-海安",
+      "name": "经上海虹桥 · 1次换乘",
+      "depart": {
+        "station": "成都东",
+        "time": "18:17",
+        "dayOffset": 0
+      },
+      "arrive": {
+        "station": "海安",
+        "time": "11:07",
+        "dayOffset": 1
+      },
+      "segments": [
+        {
+          "train": "K875",
+          "from": "成都东",
+          "to": "上海虹桥",
+          "depart": "18:17",
+          "arrive": "08:58",
+          "departDayOffset": 0,
+          "arriveDayOffset": 1,
+          "sleeper": true
+        },
+        {
+          "transferAt": "上海虹桥",
+          "waitMinutes": 33
+        },
+        {
+          "train": "G1258",
+          "from": "上海虹桥",
+          "to": "海安",
+          "depart": "09:31",
+          "arrive": "11:07",
+          "departDayOffset": 1,
+          "arriveDayOffset": 1,
+          "sleeper": false
+        }
+      ]
+    },
+    {
+      "id": "k978-g1258",
+      "direction": "成都-海安",
+      "name": "经上海虹桥 · 1次换乘",
+      "depart": {
+        "station": "成都东",
+        "time": "19:48",
+        "dayOffset": 0
+      },
+      "arrive": {
+        "station": "海安",
+        "time": "11:07",
+        "dayOffset": 1
+      },
+      "segments": [
+        {
+          "train": "K978",
+          "from": "成都东",
+          "to": "上海虹桥",
+          "depart": "19:48",
+          "arrive": "08:58",
+          "departDayOffset": 0,
+          "arriveDayOffset": 1,
+          "sleeper": true
+        },
+        {
+          "transferAt": "上海虹桥",
+          "waitMinutes": 33
+        },
+        {
+          "train": "G1258",
+          "from": "上海虹桥",
+          "to": "海安",
+          "depart": "09:31",
+          "arrive": "11:07",
+          "departDayOffset": 1,
+          "arriveDayOffset": 1,
+          "sleeper": false
+        }
+      ]
+    },
+    {
+      "id": "t7141-g7514-k872",
+      "direction": "海安-成都",
+      "name": "经常熟、江阴 · 2次换乘",
+      "depart": {
+        "station": "海安",
+        "time": "17:14",
+        "dayOffset": 0
+      },
+      "arrive": {
+        "station": "成都东",
+        "time": "08:04",
+        "dayOffset": 1
+      },
+      "segments": [
+        {
+          "train": "T7141",
+          "from": "海安",
+          "to": "常熟",
+          "depart": "17:14",
+          "arrive": "18:08",
+          "departDayOffset": 0,
+          "arriveDayOffset": 0,
+          "sleeper": false
+        },
+        {
+          "transferAt": "常熟",
+          "waitMinutes": 41
+        },
+        {
+          "train": "G7514",
+          "from": "常熟",
+          "to": "江阴",
+          "depart": "18:49",
+          "arrive": "19:07",
+          "departDayOffset": 0,
+          "arriveDayOffset": 0,
+          "sleeper": false
+        },
+        {
+          "transferAt": "江阴",
+          "waitMinutes": 19,
+          "tight": true
+        },
+        {
+          "train": "K872",
+          "from": "江阴",
+          "to": "成都东",
+          "depart": "19:26",
+          "arrive": "08:04",
+          "departDayOffset": 0,
+          "arriveDayOffset": 1,
+          "sleeper": true
+        }
+      ]
+    },
+    {
+      "id": "t7141-g7514-k877",
+      "direction": "海安-成都",
+      "name": "经常熟、南京南 · 2次换乘",
+      "depart": {
+        "station": "海安",
+        "time": "17:14",
+        "dayOffset": 0
+      },
+      "arrive": {
+        "station": "成都东",
+        "time": "08:09",
+        "dayOffset": 1
+      },
+      "segments": [
+        {
+          "train": "T7141",
+          "from": "海安",
+          "to": "常熟",
+          "depart": "17:14",
+          "arrive": "18:08",
+          "departDayOffset": 0,
+          "arriveDayOffset": 0,
+          "sleeper": false
+        },
+        {
+          "transferAt": "常熟",
+          "waitMinutes": 41
+        },
+        {
+          "train": "G7514",
+          "from": "常熟",
+          "to": "南京南",
+          "depart": "18:49",
+          "arrive": "20:15",
+          "departDayOffset": 0,
+          "arriveDayOffset": 0,
+          "sleeper": false
+        },
+        {
+          "transferAt": "南京南",
+          "waitMinutes": 21
+        },
+        {
+          "train": "K877",
+          "from": "南京南",
+          "to": "成都东",
+          "depart": "20:36",
+          "arrive": "08:09",
+          "departDayOffset": 0,
+          "arriveDayOffset": 1,
+          "sleeper": true
+        }
+      ]
+    },
+    {
+      "id": "t1531-g7514-k877",
+      "direction": "海安-成都",
+      "name": "经常熟、南京南 · 2次换乘",
+      "depart": {
+        "station": "海安",
+        "time": "17:56",
+        "dayOffset": 0
+      },
+      "arrive": {
+        "station": "成都东",
+        "time": "08:09",
+        "dayOffset": 1
+      },
+      "segments": [
+        {
+          "train": "T1531",
+          "from": "海安",
+          "to": "常熟",
+          "depart": "17:56",
+          "arrive": "18:37",
+          "departDayOffset": 0,
+          "arriveDayOffset": 0,
+          "sleeper": false
+        },
+        {
+          "transferAt": "常熟",
+          "waitMinutes": 12,
+          "tight": true
+        },
+        {
+          "train": "G7514",
+          "from": "常熟",
+          "to": "南京南",
+          "depart": "18:49",
+          "arrive": "20:15",
+          "departDayOffset": 0,
+          "arriveDayOffset": 0,
+          "sleeper": false
+        },
+        {
+          "transferAt": "南京南",
+          "waitMinutes": 21
+        },
+        {
+          "train": "K877",
+          "from": "南京南",
+          "to": "成都东",
+          "depart": "20:36",
+          "arrive": "08:09",
+          "departDayOffset": 0,
+          "arriveDayOffset": 1,
+          "sleeper": true
+        }
+      ]
+    },
+    {
+      "id": "t3295-k872",
+      "direction": "海安-成都",
+      "name": "经上海虹桥 · 1次换乘",
+      "depart": {
+        "station": "海安",
+        "time": "16:03",
+        "dayOffset": 0
+      },
+      "arrive": {
+        "station": "成都东",
+        "time": "08:04",
+        "dayOffset": 1
+      },
+      "segments": [
+        {
+          "train": "T3295",
+          "from": "海安",
+          "to": "上海虹桥",
+          "depart": "16:03",
+          "arrive": "17:38",
+          "departDayOffset": 0,
+          "arriveDayOffset": 0,
+          "sleeper": false
+        },
+        {
+          "transferAt": "上海虹桥",
+          "waitMinutes": 44
+        },
+        {
+          "train": "K872",
+          "from": "上海虹桥",
+          "to": "成都东",
+          "depart": "18:22",
+          "arrive": "08:04",
+          "departDayOffset": 0,
+          "arriveDayOffset": 1,
+          "sleeper": true
+        }
+      ]
+    },
+    {
+      "id": "t3295-k876",
+      "direction": "海安-成都",
+      "name": "经上海虹桥 · 1次换乘",
+      "depart": {
+        "station": "海安",
+        "time": "16:03",
+        "dayOffset": 0
+      },
+      "arrive": {
+        "station": "成都东",
+        "time": "08:09",
+        "dayOffset": 1
+      },
+      "segments": [
+        {
+          "train": "T3295",
+          "from": "海安",
+          "to": "上海虹桥",
+          "depart": "16:03",
+          "arrive": "17:38",
+          "departDayOffset": 0,
+          "arriveDayOffset": 0,
+          "sleeper": false
+        },
+        {
+          "transferAt": "上海虹桥",
+          "waitMinutes": 66
+        },
+        {
+          "train": "K876",
+          "from": "上海虹桥",
+          "to": "成都东",
+          "depart": "18:44",
+          "arrive": "08:09",
+          "departDayOffset": 0,
+          "arriveDayOffset": 1,
+          "sleeper": true,
+          "stopsKey": "K877"
+        }
+      ]
+    },
+    {
+      "id": "t3295-k972",
+      "direction": "海安-成都",
+      "name": "经上海虹桥 · 1次换乘",
+      "depart": {
+        "station": "海安",
+        "time": "16:03",
+        "dayOffset": 0
+      },
+      "arrive": {
+        "station": "成都东",
+        "time": "08:57",
+        "dayOffset": 1
+      },
+      "segments": [
+        {
+          "train": "T3295",
+          "from": "海安",
+          "to": "上海虹桥",
+          "depart": "16:03",
+          "arrive": "17:38",
+          "departDayOffset": 0,
+          "arriveDayOffset": 0,
+          "sleeper": false
+        },
+        {
+          "transferAt": "上海虹桥",
+          "waitMinutes": 44
+        },
+        {
+          "train": "K972",
+          "from": "上海虹桥",
+          "to": "成都东",
+          "depart": "18:22",
+          "arrive": "08:57",
+          "departDayOffset": 0,
+          "arriveDayOffset": 1,
+          "sleeper": true
+        }
+      ]
+    },
+    {
+      "id": "t3295-k976",
+      "direction": "海安-成都",
+      "name": "经上海虹桥 · 1次换乘",
+      "depart": {
+        "station": "海安",
+        "time": "16:03",
+        "dayOffset": 0
+      },
+      "arrive": {
+        "station": "成都东",
+        "time": "09:01",
+        "dayOffset": 1
+      },
+      "segments": [
+        {
+          "train": "T3295",
+          "from": "海安",
+          "to": "上海虹桥",
+          "depart": "16:03",
+          "arrive": "17:38",
+          "departDayOffset": 0,
+          "arriveDayOffset": 0,
+          "sleeper": false
+        },
+        {
+          "transferAt": "上海虹桥",
+          "waitMinutes": 66
+        },
+        {
+          "train": "K976",
+          "from": "上海虹桥",
+          "to": "成都东",
+          "depart": "18:44",
           "arrive": "09:01",
           "departDayOffset": 0,
           "arriveDayOffset": 1,

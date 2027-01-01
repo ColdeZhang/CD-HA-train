@@ -2,6 +2,21 @@
 // transfer stations; identical stations always share one point on a trip.
 function layoutFor(rides){
   const names=[rides[0].from,...rides.map(s=>s.to)];
+  if(names.includes('上海虹桥')){
+    const sleeper=rides.find(s=>s.sleeper);
+    const north=sleeper.portion.some(p=>p.name==='西安北');
+    sleeper.codePoint=north?[112,143]:[126,251];
+    rides.find(s=>!s.sleeper).codePoint=[321,178];
+    return {names,points:{
+      成都东:[32,218],绵阳:[43,179],广元:[56,147],汉中:[76,120],
+      西安北:[99,94],郑州东:[130,82],徐州东:[156,77],宿迁:[177,87],
+      淮安东:[199,106],盐城:[211,135],天府机场:[43,234],自贡:[57,244],
+      泸州:[76,249],重庆西:[91,238],重庆北:[104,224],万州北:[125,207],
+      宜昌北:[149,193],武昌:[129,210],安庆:[158,203],南京南:[181,183],
+      江阴:[225,193],上海虹桥:[305,235],太仓:[294,209],常熟:[279,203],
+      张家港:[271,177],南通西:[286,147],海安:[303,105]
+    },labels:{成都东:[19,north?251:177,'start'],上海虹桥:[295,261],海安:[303,68]}};
+  }
   if(names.includes('杭州东')){
     rides[0].codePoint=[151,213];
     rides[1].codePoint=[258,148];
@@ -15,6 +30,7 @@ function layoutFor(rides){
   }
   const north=names.includes('盐城')||names.includes('淮安东');
   const viaNanjing=names.includes('南京南');
+  const viaChangshu=names.includes('常熟');
   const points=north?{
     成都东:[34,227],绵阳:[47,190],广元:[64,154],汉中:[81,119],
     西安北:[107,91],郑州东:[147,78],徐州东:[176,78],宿迁:[200,83],
@@ -24,14 +40,15 @@ function layoutFor(rides){
     成都东:[30,213],天府机场:[37,227],自贡:[49,240],泸州:[66,252],
     重庆西:[83,241],重庆北:[97,229],万州北:[112,209],宜昌北:[127,196],
     武昌:[132,200],安庆:[145,204],南京南:viaNanjing?[163,178]:[167,188],
-    金坛:[196,182],江阴:viaNanjing?[227,185]:[190,177],张家港:[302,189],
+    江宁:[172,179],句容:[181,180],金坛:[196,182],武进:[211,183],
+    江阴:viaNanjing?[227,185]:[190,177],张家港:viaChangshu?[303,174]:[302,189],常熟:[307,205],
     南通西:[299,153],如皋南:[280,120],如皋:[276,119],海安:[251,75]
   };
   const labels={
     成都东:[19,north?254:174,'start'],海安:north?[311,248,'end']:[239,65,'end'],
-    盐城:[237,53],淮安东:[220,57],南京南:[158,141],江阴:[183,139],张家港:[299,218]
+    盐城:[237,53],淮安东:[220,57],南京南:[158,141],江阴:[183,139],张家港:[299,218],常熟:[296,233]
   };
-  const codes=north?[[92,154],[239,168]]:[[105,267],[viaNanjing?231:245,169],[243,134]];
+  const codes=north?[[92,154],[239,168]]:[[105,267],viaChangshu?[251,173]:[viaNanjing?231:245,169],[243,134]];
   const ordered=names[0]==='成都东'?rides:[...rides].reverse();
   ordered.forEach((s,i)=>{s.codePoint=codes[i]});
   return {names,points,labels};
