@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
 """Validate CD-HA schedules offline using Python 3.9+ (standard library)."""
+import argparse
 import json
 import re
 import sys
 from datetime import date, timedelta
 from pathlib import Path
 
+sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[4]
 DATA = ROOT / "data"
+ENDPOINTS = {"成都-海安": ("成都东", "海安"), "海安-成都": ("海安", "成都东")}
+TIGHT_MINUTES = 20
 
 
 def check(ok, message):
@@ -33,6 +37,16 @@ def minutes(clock, offset=0):
     check(re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d", clock), f"时刻错误 {clock}")
     check(type(offset) is int and offset >= 0, f"日期偏移错误 {offset}")
     return offset * 1440 + int(clock[:2]) * 60 + int(clock[3:])
+
+
+def review_sleep(start, end):
+    """Prompt a human review near the edges of the night, without hard clock cutoffs."""
+    return start > minutes("23:00") or end < minutes("06:00", 1)
+
+
+def signature(plan):
+    return tuple((s["train"], s["from"], s["to"], s["depart"], s["arrive"],
+                  s["departDayOffset"], s["arriveDayOffset"]) for s in plan["segments"][::2])
 
 
 def parse_calls(train):
@@ -65,8 +79,7 @@ def validate_plan(p, tables):
     check(not {"weekdays", "candidateWeekdays", "validFrom", "validTo"}.intersection(p), "只允许日历指定日期")
     legs = p["segments"]
     check(len(legs) in (3, 5), "当前地图支持一至两次换乘")
-    endpoints = {"成都-海安": ("成都东", "海安"), "海安-成都": ("海安", "成都东")}
-    origin, target = endpoints[p["direction"]]
+    origin, target = ENDPOINTS[p["direction"]]
     check(p["depart"]["station"] == origin and p["arrive"]["station"] == target, "方向不符")
     check(p["depart"]["dayOffset"] == 0 and p["arrive"]["dayOffset"] == 1, "需核对跨夜日期")
     previous = minutes(p["depart"]["time"])
@@ -78,6 +91,7 @@ def validate_plan(p, tables):
             wait = leg["waitMinutes"]
             check(type(wait) is int and wait > 0, f"{station} 换乘时间无效")
             check(type(leg.get("tight", False)) is bool, "tight 必须为布尔值")
+            check(wait >= TIGHT_MINUTES or leg.get("tight"), f"{station} 换乘不足 {TIGHT_MINUTES} 分钟，需标记 tight")
             previous += wait
             continue
         code = leg["train"]
@@ -100,6 +114,9 @@ def validate_plan(p, tables):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--cache", type=Path, help="额外按实际乘车日比对本轮 12306 区间记录，不联网")
+    args = parser.parse_args()
     doc = read("train-plans.json")
     meta = doc["meta"]
     check(meta["timezone"] == "Asia/Shanghai", "时区应为 Asia/Shanghai")
@@ -107,7 +124,7 @@ def main():
     check(meta["source"].startswith("https://kyfw.12306.cn/"), "请记录铁路查询来源")
     expected = [(start + timedelta(days=i)).isoformat() for i in range(14)]
     check(list(doc["calendar"]) == expected, "日历必须从更新日开始按顺序覆盖连续 14 天")
-    tables, ids, errors = {}, set(), []
+    tables, plans, errors = {}, {}, []
     for key, train in read("train-stops.json").items():
         try:
             tables[key] = parse_calls(train)
@@ -116,20 +133,37 @@ def main():
     for p in doc["plans"]:
         name = p.get("id", "")
         try:
-            check(name and name not in ids, "缺少或重复 id")
-            ids.add(name)
+            check(name and name not in plans, "缺少或重复 id")
+            plans[name] = p
             validate_plan(p, tables)
+            night = next(s for s in p["segments"][::2] if s["sleeper"])
+            if review_sleep(minutes(night["depart"]), minutes(night["arrive"], 1)):
+                print(f"请复核 {name} 的睡眠时间，动卧 {night['depart']} 至次日 {night['arrive']}。", file=sys.stderr)
         except (KeyError, ValueError, TypeError, AttributeError) as exc:
             errors.append(f"{name} {type(exc).__name__} {exc}")
     check(doc["plans"] and not errors, "\n".join(errors) or "无方案")
+    ids = set(plans)
+    if args.cache:
+        from query import Intervals, verify_plan
+        store = Intervals(args.cache, offline=True)
     referenced = set()
     for day, routes in doc["calendar"].items():
         check(isinstance(routes, list) and len(routes) == len(set(routes)), f"{day} 方案重复或格式错误")
         check(set(routes) <= ids, f"{day} 未知方案 {set(routes)-ids}")
+        check(len({signature(plans[key]) for key in routes}) == len(routes), f"{day} 相同行程重复登记")
+        if args.cache:
+            for key in routes:
+                try:
+                    verify_plan(plans[key], date.fromisoformat(day), store)
+                except ValueError as exc:
+                    errors.append(f"{day} {key} {exc}")
         referenced.update(routes)
+    check(not errors, "\n".join(errors))
     check(ids == referenced, f"未使用方案 {ids-referenced}")
     used = {s.get("stopsKey", s["train"].split("/")[0]) for p in doc["plans"] for s in p["segments"][::2]}
     check(used == set(tables), f"未使用停站表 {set(tables)-used}")
+    if args.cache:
+        print(f"已与本轮区间记录比对 {sum(map(len, doc['calendar'].values()))} 条日历行程。")
     print(f"通过：{len(ids)} 套方案，{len(tables)} 份停站表，{sum(map(len, tables.values()))} 条停站记录。")
 
 

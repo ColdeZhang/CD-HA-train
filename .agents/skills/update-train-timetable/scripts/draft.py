@@ -6,7 +6,8 @@ import sys
 from datetime import date
 
 sys.dont_write_bytecode = True
-from validate import check, parse_calls, read, validate_plan
+from validate import (ENDPOINTS, TIGHT_MINUTES, check, parse_calls, read, review_sleep,
+                      signature, validate_plan)
 
 
 def clock(t):
@@ -21,7 +22,8 @@ def draft(args, tables, existing):
     check(1 <= args.sleeper <= len(keys), "动卧段从 1 开始编号")
     check(all(1 <= i <= len(via) for i in args.tight), "换乘从 1 开始编号")
     check(all(p["id"] != args.id for p in existing), "方案 id 已存在")
-    stations = ["成都东", *via, "海安"] if args.direction == "成都-海安" else ["海安", *via, "成都东"]
+    origin, target = ENDPOINTS[args.direction]
+    stations = [origin, *via, target]
     check(len(set(stations)) == len(stations), "重复换乘站，请复核路径")
     legs = []
     previous = 0
@@ -35,7 +37,7 @@ def draft(args, tables, existing):
         if i:
             wait = begin - previous
             check(wait > 0, f"{start} 无法衔接。跨午夜换乘需手工核实日期")
-            legs.append(dict(transferAt=start, waitMinutes=wait, tight=i in args.tight))
+            legs.append(dict(transferAt=start, waitMinutes=wait, tight=wait < TIGHT_MINUTES or i in args.tight))
         ride = {"train": code, "from": start, "to": end,
                 "depart": clock(begin), "arrive": clock(finish),
                 "departDayOffset": begin // 1440, "arriveDayOffset": finish // 1440,
@@ -44,6 +46,8 @@ def draft(args, tables, existing):
             ride["stopsKey"] = key
         if ride["sleeper"]:
             check(begin < 1440 <= finish, "动卧段未跨夜")
+            if review_sleep(begin, finish):
+                print(f"请复核夜间休息是否完整，动卧 {ride['depart']} 至次日 {ride['arrive']}。", file=sys.stderr)
         legs.append(ride)
         previous = finish
     day = args.date.isoformat()
@@ -54,8 +58,6 @@ def draft(args, tables, existing):
                      segments=legs)
     validate_plan(candidate, tables)
 
-    def signature(p):
-        return [(s["train"].split("/")[0], s["from"], s["to"]) for s in p["segments"][::2]]
     for p in existing:
         if signature(p) == signature(candidate):
             raise ValueError(f"与 {p['id']} 重复，请按现有车次维护流程处理")
@@ -66,15 +68,20 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", type=date.fromisoformat, required=True)
     parser.add_argument("--id", required=True)
-    parser.add_argument("--direction", choices=["成都-海安", "海安-成都"], required=True)
+    parser.add_argument("--direction", choices=ENDPOINTS, required=True)
     parser.add_argument("--trains", nargs="+", required=True, help="全程停站表键，按乘车顺序填写")
     parser.add_argument("--codes", nargs="+", help="显示车次，使用独立版本键时填写")
     parser.add_argument("--via", nargs="+", required=True, help="依次填写一至两个换乘站")
     parser.add_argument("--sleeper", type=int, required=True, help="确认是动卧的乘车段序号，从 1 开始")
     parser.add_argument("--tight", nargs="+", type=int, default=[], help="偏紧换乘的序号，从 1 开始")
+    parser.add_argument("--cache", help="按实际乘车日核实每一段本轮的区间证据，不联网")
     args = parser.parse_args()
     tables = {k: parse_calls(v) for k, v in read("train-stops.json").items()}
-    print(json.dumps(draft(args, tables, read("train-plans.json")["plans"]), ensure_ascii=False, indent=2))
+    out = draft(args, tables, read("train-plans.json")["plans"])
+    if args.cache:
+        from query import Intervals, verify_plan
+        verify_plan(out["plan"], args.date, Intervals(args.cache, offline=True))
+    print(json.dumps(out, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":
