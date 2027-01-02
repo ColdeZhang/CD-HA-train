@@ -1,5 +1,7 @@
 const dialog=$('journey');
-const wide=matchMedia('(min-width: 900px)');
+const sheet=dialog.querySelector('.sheet');
+const listTitle=document.title;
+const wide=matchMedia('(min-width: 900px) and (min-height: 481px)');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const pad=n=>String(n).padStart(2,'0');
 const stamp=minutes=>short(add(date,Math.floor(minutes/1440)))+' '+
@@ -169,7 +171,7 @@ function createPlayer(phases){
   function follow(on){
     following=on;
     live.setAttribute('aria-pressed',String(on));
-    dialog.classList.toggle('following',on);
+    sheet.classList.toggle('following',on);
     $('estimate').hidden=!on;
     $('speed').disabled=on;
     button();
@@ -229,9 +231,9 @@ function createPlayer(phases){
   }};
 }
 
-let player;
+let player,activeTrip;
 function revealPhase(row){
-  if(!dialog.open || $('schedule').hidden || !row) return;
+  if(!player || $('schedule').hidden || !row) return;
   const list=$(wide.matches?'schedule':'pane');
   const bounds=row.getBoundingClientRect(),area=list.getBoundingClientRect();
   if(bounds.top<area.top || bounds.bottom>area.bottom){
@@ -243,22 +245,43 @@ function revealPhase(row){
 // focus, its current time, playback rate and live/paused state.
 function mode(map){
   const narrowMap=map && !wide.matches;
-  dialog.classList.toggle('dark',narrowMap);
+  sheet.classList.toggle('dark',narrowMap);
   $('scheduleMode').setAttribute('aria-pressed',String(!map));
   $('mapMode').setAttribute('aria-pressed',String(map));
   $('schedule').hidden=narrowMap;
   $('atlas').hidden=!map && !wide.matches;
-  if(!narrowMap && dialog.open) revealPhase($('schedule').querySelector('.current'));
+  if(!narrowMap) revealPhase($('schedule').querySelector('.current'));
+}
+
+// Move the same player and map between a page and a desktop dialog.
+function presentJourney(){
+  const calls=$('calls'),showingCalls=calls.open;
+  if(showingCalls) calls.close();
+  if(dialog.open) dialog.close();
+  $('listing').hidden=!wide.matches;
+  $('journeyPage').hidden=wide.matches;
+  document.documentElement.classList.toggle('locked',wide.matches);
+  if(wide.matches){
+    dialog.append(sheet);
+    dialog.showModal();
+  }else{
+    $('journeyPage').append(sheet);
+    $('routeTitle').focus({preventScroll:true});
+  }
+  if(showingCalls) calls.showModal();
 }
 
 wide.addEventListener('change',()=>{
-  if(dialog.open) mode($('mapMode').getAttribute('aria-pressed')==='true');
+  if(!player) return;
+  presentJourney();
+  mode($('mapMode').getAttribute('aria-pressed')==='true');
 });
 
 function showJourney(plan){
   const phases=phasesOf(plan);
   $('routeTitle').textContent=plan.depart.station+' → '+plan.arrive.station;
   $('routeMeta').textContent=short(date)+' 出发 · '+duration(phases.at(-1).end-phases[0].start)+' · '+(phases.length-1)/2+' 次换乘';
+  document.title=short(date)+' '+$('routeTitle').textContent+' · '+phases.filter(s=>s.train).map(s=>s.train).join(' → ');
   $('schedule').innerHTML=timetable(plan,phases);
   $('schedule').onclick=e=>{
     const index=e.target.closest('[data-index]')?.dataset.index;
@@ -266,35 +289,101 @@ function showJourney(plan){
   };
   $('drawing').innerHTML=drawRoute(phases);
   setupZoom();
-  player=createPlayer(phases);
   mode(false);
-  document.documentElement.classList.add('locked');
-  dialog.showModal();
+  player=createPlayer(phases);
+  presentJourney();
+  sheet.scrollTop=0;
   $('pane').scrollTop=0;
   $('schedule').scrollTop=0;
   $('atlas').scrollTop=0;
 }
 
-function dismiss(){
-  if(!dialog.open || dialog.classList.contains('leaving')) return;
+function closeJourney(){
+  if($('calls').open) $('calls').close();
   player.destroy();
+  player=null;
   mapObserver.disconnect();
-  dialog.classList.add('leaving');
-  function finish(){
-    dialog.close();
-    dialog.classList.remove('leaving');
-    document.documentElement.classList.remove('locked');
+  if(dialog.open) dialog.close();
+  $('journeyPage').hidden=true;
+  $('listing').hidden=false;
+  document.documentElement.classList.remove('locked');
+  document.title=listTitle;
+  $('copyStatus').textContent='';
+  const {link,listY}=activeTrip;
+  activeTrip=null;
+  link?.focus({preventScroll:true});
+  if(listY!=null) window.scrollTo(0,listY);
+  else link?.scrollIntoView({block:'center'});
+}
+
+// A plan template is only valid on the departure dates in the calendar.
+function syncJourney(){
+  const hash=location.hash;
+  if(activeTrip?.hash===hash) return;
+  if(activeTrip) closeJourney();
+  if(hash!=='#plan' && !hash.startsWith('#plan/')) return;
+  const [,start,id]=hash.match(/^#plan\/(\d{4}-\d{2}-\d{2})\/([^/]+)$/)||[];
+  const plan=data.plans.find(p=>encodeURIComponent(p.id)===id);
+  if(!plan || !data.calendar[start]?.includes(plan.id)){
+    history.replaceState(null,'',location.pathname+location.search);
+    if(plan) direction=plan.direction;
+    const notice=!start?'方案链接不完整，请重新选择行程。':
+      !data.calendar[start]?'链接中的出发日期不在当前时刻表内，请重新选择日期。':
+      '当天未收录链接中的方案，请重新选择行程。';
+    render(data.calendar[start]?start:date,notice);
+    return;
   }
-  if(reduced.matches) finish();
-  else setTimeout(finish,190);
+  const {listY,safe}=history.state||{};
+  const hideTight=!tight(plan) && (safe??$('safe').checked);
+  if(date!==start || direction!==plan.direction || $('safe').checked!==hideTight || $('results').querySelector('aside')){
+    $('safe').checked=hideTight;
+    direction=plan.direction;
+    render(start);
+  }
+  const link=$('results').querySelector(`.trip[href="${hash}"]`);
+  activeTrip={hash,listY,link};
+  showJourney(plan);
+}
+
+function dismiss(){
+  if(!activeTrip) return;
+  if(activeTrip.listY!=null) return history.back();
+  // A shared link can be the first page in this tab.
+  history.replaceState(null,'',location.pathname+location.search);
+  syncJourney();
 }
 
 $('results').onclick=e=>{
-  const id=e.target.closest('[data-plan]')?.dataset.plan;
-  if(id) showJourney(data.plans.find(p=>p.id===id));
+  const link=e.target.closest('.trip');
+  if(!link || e.button!==0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  history.pushState({listY:window.scrollY,safe:$('safe').checked},'',link.href);
+  syncJourney();
+};
+window.addEventListener('popstate',syncJourney);
+window.addEventListener('hashchange',syncJourney);
+let copyTimer;
+$('copyLink').onclick=async()=>{
+  const trip=activeTrip;
+  let message;
+  try{
+    await navigator.clipboard.writeText(location.href);
+    message='已复制方案链接';
+  }catch{
+    message='请从浏览器地址栏复制链接';
+  }
+  if(activeTrip!==trip) return;
+  clearTimeout(copyTimer);
+  $('copyStatus').textContent=message;
+  copyTimer=setTimeout(()=>$('copyStatus').textContent='',2200);
 };
 $('scheduleMode').onclick=()=>mode(false);
 $('mapMode').onclick=()=>mode(true);
+$('toList').onclick=dismiss;
 $('dismiss').onclick=dismiss;
 dialog.oncancel=e=>{e.preventDefault();dismiss()};
 dialog.onclick=e=>{if(e.target===dialog) dismiss()};
+$('journeyPage').onkeydown=e=>{
+  if(e.key==='Escape') dismiss();
+};
+if(data) syncJourney();

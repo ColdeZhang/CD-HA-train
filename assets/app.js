@@ -25,7 +25,7 @@ function card(p) {
   const elapsed=1440*b.dayOffset+hm(b.time)-hm(a.time);
   const legDate=n=>short(add(date,n));
 
-  return `<button class="trip" data-plan="${p.id}" aria-haspopup="dialog">
+  return `<a class="trip" data-plan="${p.id}" href="#plan/${date}/${encodeURIComponent(p.id)}">
       <div class="row"><strong>经 ${waits.map(s=>s.transferAt).join('、')}</strong>
       <small>${waits.length} 次换乘</small></div>
       <div class="times">
@@ -35,10 +35,10 @@ function card(p) {
       </div>
       <div class="codes">${trains.map(s=>s.train).join('　→　')}</div>
       <div class="row tags">${waits.map(s=>`<span class="${s.tight?'warn':''}">${s.transferAt} ${s.waitMinutes} 分${s.tight?' · 紧张':''}</span>`).join('')}<em>详情 ›</em></div>
-  </button>`;
+  </a>`;
 }
 
-function render(d) {
+function render(d,notice='') {
   if(!data || !d) return;
   date=d;
   $('date').value=d;
@@ -53,12 +53,11 @@ function render(d) {
   }).join('');
   const plans=routes(d);
   $('title').textContent=short(d)+' 周'+'一二三四五六日'[day(d)-1]+'出发';
-  let note='';
-  if(!data.calendar[d]) note='该日期暂无核验数据，请查询铁路 12306。';
-  else if(!plans.length) note=$('safe').checked && data.plans.some(p=>p.direction===direction && data.calendar[d].includes(p.id))
+  if(!notice && !data.calendar[d]) notice='该日期暂无核验数据，请查询铁路 12306。';
+  else if(!notice && !plans.length) notice=$('safe').checked && data.plans.some(p=>p.direction===direction && data.calendar[d].includes(p.id))
     ? '当天方案均为紧张换乘，可取消隐藏查看。'
     : '当天未查到符合条件的完整方案，请以铁路 12306 为准。';
-  $('results').innerHTML=(note?`<aside>${note}</aside>`:'')+
+  $('results').innerHTML=(notice?`<aside>${notice}</aside>`:'')+
     '<div class="grid">'+plans.map(card).join('')+'</div>';
 }
 

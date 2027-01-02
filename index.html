@@ -13,6 +13,7 @@ layout: null
 </style>
 </head>
 <body>
+<div id="listing">
 <header><div class="wrap hero">
 <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="6" y="3" width="20" height="22" rx="5"/><path d="M6 15h20M16 4v11M11 25l-4 5m14-5 4 5M11 20h1m8 0h1"/></svg>夜间动卧时刻表</div>
 <h1>成都 <span>↔</span> 海安</h1>
@@ -38,15 +39,25 @@ layout: null
 <footer>北京时间 · 时刻表仅供参考，开行、席别和票价以 <a href="https://www.12306.cn/" target="_blank" rel="noopener">铁路 12306 ↗</a> 为准。
 <details><summary>运行图与数据说明</summary><div id="notes"></div></details></footer>
 </main>
+</div>
+<main id="journeyPage" aria-labelledby="routeTitle" hidden></main>
 <dialog id="journey" aria-labelledby="routeTitle">
   <div class="sheet">
     <div class="sheetHead">
+      <button id="dismiss" aria-label="关闭详情">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg>
+      </button>
       <div class="row">
-        <div><h2 id="routeTitle"></h2><small id="routeMeta"></small></div>
-        <button id="dismiss" aria-label="关闭详情" autofocus>
-          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18L18 6"/></svg>
+        <button id="toList" aria-label="返回方案列表">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+        </button>
+        <div class="routeInfo"><h2 id="routeTitle" tabindex="-1"></h2><small id="routeMeta"></small></div>
+        <button id="copyLink" aria-label="复制方案链接" title="复制方案链接">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
+          <span>复制链接</span>
         </button>
       </div>
+      <div id="copyStatus" role="status"></div>
       <div class="modes" role="group" aria-label="详情模式">
         <button id="scheduleMode" aria-pressed="true" aria-controls="schedule">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>时刻表
